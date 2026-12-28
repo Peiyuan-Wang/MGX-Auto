@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.command text eol=lf
+vendor/opencv.js -text -diff linguist-vendored
+vendor/LICENSE -text

@@ -1,0 +1,89 @@
+#home header .entryTools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#openRubric{border:1px solid #accfc6;background:#fff;color:#116154;border-radius:9px;padding:9px 14px;font-size:14px}
+#openRubric:hover{background:#ecfbf6}
+#home header{flex-wrap:wrap;gap:12px}#home header .version{margin-right:auto}
+#rubricDialog[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;width:min(900px,96vw);height:min(672px,94dvh);max-height:97dvh;overflow:hidden;padding:0;color:#193d39}
+.mg .quiet{display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:6px 8px;background:transparent;color:#086b5d;font-size:13px}
+.mg .quiet:enabled:hover{background:#e2f1ed;color:#06614f}
+.rubricHead{padding:17px 23px 16px;border-bottom:1px solid #dbe7e4}
+.rubricHeading{display:flex;align-items:center;gap:10px;color:#0d7060}.rubricHeading h2{color:#123733}.rubricHeading span{color:#618179;font-size:15px}
+#exitRubric{font:24px/1 system-ui;width:34px;height:34px;color:#456963}
+#rubricBody{display:grid;grid-template-columns:200px minmax(0,1fr);min-height:0}
+.ruleNav{background:#f3f8f6;border-right:1px solid #dde8e4;display:flex;flex-direction:column;justify-content:space-between;overflow:auto;padding:16px 12px;gap:14px}
+#ruleScopes{display:grid;gap:5px}
+#ruleScopes button{display:flex;align-items:center;gap:10px;color:#375853;font-weight:500;background:none;padding:11px 10px;border:1px solid transparent;width:100%;text-align:left}
+#ruleScopes button:first-child{margin-bottom:10px;position:relative}
+#ruleScopes button:first-child:after{position:absolute;content:'';bottom:-9px;left:7px;right:7px;height:1px;background:#dae6e1}
+#ruleScopes button:hover{background:#e9f2ef}
+#ruleScopes button[aria-pressed=true]{border-color:#b8dcd0;background:#dff1eb;color:#065e4d;font-weight:650}
+#ruleScopes .num{margin-left:auto;font-size:12px;font-weight:500;font-variant-numeric:tabular-nums;color:#4a6d63}
+#ruleScopes svg{flex:none}.ruleFiles{display:flex;gap:4px;justify-content:space-evenly;padding-top:10px;border-top:1px solid #dae6e1}
+#ruleMain{padding:22px 26px 18px;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+#ruleMain h3,#promptDialog h3{font-size:18px;margin:0;color:#193e36}
+#scopeHint,#previewMeta{font-size:13px;color:#54716d;margin:3px 0 16px}
+.rulePolicy{display:flex;gap:15px;align-items:center;justify-content:space-between;background:#f2f7f5;border-radius:10px;padding:12px 15px}
+.rulePolicy small{margin:2px 0 0;color:#496860}
+#allowEdits{appearance:none;background:#859996;flex-shrink:0;width:41px;height:24px;padding:3px;cursor:pointer;margin:0;border:none;border-radius:14px}
+#allowEdits:before{display:block;content:'';width:18px;height:18px;border-radius:100%;background:white;box-shadow:0 1px 3px #1b4c3522}
+#allowEdits:checked{background:#0a8068}#allowEdits:checked:before{transform:translateX(17px)}
+.criteriaHeading{margin:19px 0 8px}.criteriaHeading b{font-size:15px}#ruleTotal{color:#637f78;font:13px system-ui;padding-left:5px}
+#addRule{background:#e4f3ee;padding:7px 12px}#addRule:enabled:hover{background:#d3ede5}
+#rubricRows{display:grid;gap:8px}
+.ruleRow{display:flex;align-items:flex-start;gap:10px;padding:11px 10px 10px 13px;border:1px solid #cbded8;border-radius:10px}
+.ruleRow:focus-within{border-color:#138874;box-shadow:0 0 0 2px #07867613}
+#rubricDialog textarea{display:block;resize:vertical;min-height:44px;width:100%;font:14px/1.6 system-ui,"Microsoft YaHei",sans-serif;color:#1e413c;border:none;outline:none;padding:1px;background:transparent}
+#rubricDialog textarea::placeholder{color:#728d86}
+#rubricDialog .ruleRow input{width:17px;height:17px;flex:none;cursor:pointer;margin:4px 0 0;accent-color:#067562}
+#rubricDialog .inactive{background:#f5f7f7;border-color:#e0eae8}#rubricDialog .inactive textarea{color:#677c78}
+#rubricDialog .removeRule{color:#637b78;padding:5px}#rubricDialog .removeRule:hover{color:#9d351f;background:#fdf1eb}
+#ruleHint{margin:13px 0 0;display:flex;gap:9px;align-items:center;justify-content:space-between;color:#577169;font-size:13px}
+#ruleHint b{font-weight:600;margin-right:8px;color:#33695b}
+#ruleLimits{margin-top:16px;font-size:12px;color:#5d736f}
+#caseRuleBox{border-top:1px solid #dce7e3;padding-top:13px;margin:16px 0 0}#caseRuleBox summary{color:#14675a;font-weight:600}
+#rubricDialog #caseRule{border:1px solid #cbded8;border-radius:8px;padding:9px;margin-top:8px}#rubricDialog #caseRule:focus{border-color:#128976}
+.ruleFoot{padding:14px 24px;border-top:1px solid #dbe7e4}
+#rubricStatus,#rubricError{color:#516e67;font-size:13px}#rubricError{color:#9a4119;margin:0}
+#saveRubric{padding:11px 24px}
+#promptDialog{width:min(700px,94vw);max-height:87dvh;color:#244642}
+#previewMeta{margin-top:9px}
+#promptDialog h3{font-size:15px;margin:18px 0 8px}
+#previewRules,#previewInstructions,#previewContext,#ruleChecks{overflow-wrap:anywhere;white-space:pre-wrap}
+#previewRules{border-radius:10px;background:#f1f8f5;padding:13px 15px;color:#125f51}
+#previewInstructions,#previewContext{font-size:14px;line-height:1.8;color:#44635d}
+#promptDialog small{margin-top:16px}
+.ruleStrip{margin:12px 0 6px;border-radius:10px;padding:7px 10px 7px 14px;background:#eef6f3;gap:8px}
+#activeRules{font-size:13px;color:#245a4e;overflow-wrap:anywhere;flex:1;min-width:120px}
+#reviewRubric{background:#fff;border:1px solid #c0dbd2;color:#096957;padding:7px 11px;font-size:13px}
+#reviewRubric:hover:enabled{background:#e1eee9}
+#ruleChecks{display:grid;gap:8px;margin:10px 0;font-size:13px}
+#ruleChecks b{font-size:13px}#ruleChecks div{background:#ffffffba;padding:8px 12px;border-radius:8px}
+#ruleChecks .uncertain b,#ruleChecks .fail b{color:#a74921}
+#ruleChecks span{display:block;color:#455d57;margin-top:2px}
+@media(max-width:710px){
+ #rubricDialog[open]{width:98vw;height:95dvh}#rubricBody{display:flex;flex-direction:column}
+ .ruleNav{flex:none;display:block;padding:5px 9px;border-right:none;border-bottom:1px solid #dae6e1}
+ #ruleScopes{display:flex;overflow:auto}#ruleScopes svg,#ruleScopes button:first-child:after{display:none}
+ #ruleScopes button,#ruleScopes button:first-child{width:auto;font-size:13px;padding:6px 7px;margin:0;gap:4px}
+ .ruleFiles{border:none;padding:0;margin:0;justify-content:flex-start}
+ #ruleMain{padding:14px;flex:1}.rubricHead,.ruleFoot{padding:9px 13px}.ruleFoot>.strip{margin-left:auto}
+ #rubricDialog .ruleFoot{flex-wrap:wrap}#rubricDialog #ruleMain>.strip{flex-wrap:nowrap}
+ #rubricStatus,#rubricError{font-size:12px}#scopeHint{margin-bottom:10px}
+ #home header .entryTools{gap:6px}#openRubric,#openConnect{font-size:13px;padding:8px}
+}
+#firstRule{background:#f9fcfb;border:1px dashed #98bfb4;color:#2b7769;font-size:14px;padding:20px 10px;font-weight:500}#firstRule:hover{border-color:#187762;background:#edf9f4}
+#rubricStatus{display:inline}#rubricError:empty{display:none}#reloadBook{padding:4px 5px;font-size:12px}
+#rubricDialog[open]{grid-template-columns:minmax(0,1fr)}
+#rubricBody,.ruleFoot,.ruleNav,#ruleMain,.ruleRow,#rubricDialog textarea{min-width:0}
+#rubricDialog textarea{field-sizing:content;max-height:230px}
+#ruleChecks b{white-space:pre-wrap}
+@media(max-width:710px){
+ #ruleScopes{flex-wrap:wrap;overflow:visible;gap:2px}
+ #ruleScopes button,#ruleScopes button:first-child{padding:5px 7px}
+ .ruleFiles{border-top:1px solid #dbe8e2;margin:4px 0 0}
+ .ruleFiles button{padding:4px 7px;font-size:12px}
+ .ruleNav{max-height:26dvh}
+ #ruleMain .criteriaHeading b{font-size:14px}
+ #ruleMain .criteriaHeading span{font-size:12px}
+ #saveRubric{padding:10px 16px}
+ .ruleFoot{gap:5px}
+}

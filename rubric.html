@@ -1,0 +1,40 @@
+<dialog class="mg" id="rubricDialog" aria-labelledby="rubricTitle">
+ <div class="rubricHead strip">
+  <div class="rubricHeading"><svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 6h4m5 0h9M3 12h10m5 0h3M3 18h4m5 0h9"/><circle cx="9.5" cy="6" r="2.2"/><circle cx="15.5" cy="12" r="2.2"/><circle cx="9.5" cy="18" r="2.2"/></svg><h2 id="rubricTitle">AI 判断规则</h2><span>Rubric</span></div>
+  <button id="exitRubric" aria-label="关闭规则窗口" class="quiet">×</button>
+ </div>
+ <div id="rubricBody">
+  <nav class="ruleNav" aria-label="规则适用范围">
+   <div id="ruleScopes"></div>
+   <div class="ruleFiles"><button class="quiet" id="importBook">导入规则</button><button class="quiet" id="exportBook">导出规则</button><input type="file" accept=".json,application/json" id="chooseBook" hidden></div>
+  </nav>
+  <section id="ruleMain">
+   <div class="strip"><h3 id="scopeTitle"></h3><button id="previewPrompt" class="quiet">预览 Prompt ↗</button></div>
+   <div id="scopeHint"></div>
+   <div class="rulePolicy">
+    <div><b id="permissionName">允许提出修改建议</b><small id="permissionNote"></small></div>
+    <input id="allowEdits" type="checkbox" role="switch" aria-labelledby="permissionName" aria-describedby="permissionNote">
+   </div>
+   <div class="strip criteriaHeading"><b>逐条判断标准 <span id="ruleTotal"></span></b><button class="quiet" id="addRule">＋ 添加规则</button></div>
+   <div id="rubricRows"></div>
+   <div id="ruleHint"><div><b>示例</b><span id="ruleExample"></span></div><button id="useExample" class="quiet">加入示例</button></div>
+   <details id="caseRuleBox" hidden><summary>仅为当前案例补充要求</summary>
+    <small id="caseRuleName"></small>
+    <textarea id="caseRule" maxlength="320" rows="2" placeholder="只随这个案例发送，不保存到规则库" aria-label="当前案例的临时规则"></textarea>
+   </details>
+   <small id="ruleLimits">每条最多 320 字。启用的标准会随案例发送并写入复核记录，请勿填写身份信息或密钥。</small>
+  </section>
+ </div>
+ <div class="ruleFoot strip">
+  <div><div id="rubricStatus" role="status"></div><div id="rubricError" role="alert" class="problem"></div><button id="reloadBook" class="quiet" hidden>重新读取规则</button></div>
+  <div class="strip"><button id="cancelRubric" class="alt">取消</button><button id="saveRubric">保存规则</button></div>
+ </div>
+</dialog>
+<dialog class="mg" id="promptDialog" aria-labelledby="promptTitle">
+ <div class="strip"><h2 id="promptTitle">判断提示词预览</h2><button id="endPreview" class="alt">返回编辑</button></div>
+ <div id="previewMeta"></div>
+ <h3>本次判断标准</h3><div id="previewRules"></div>
+ <h3>内置判断说明</h3><div id="previewInstructions"></div>
+ <details id="previewData"><summary>本案例的指标和可选操作</summary><div id="previewContext"></div></details>
+ <small>此处预览编辑中的文字。模型还会收到案例证据图、图片说明和固定的返回格式。保存后仍需单独确认发送。</small>
+</dialog>

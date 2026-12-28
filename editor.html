@@ -1,0 +1,78 @@
+<section id="editor" hidden>
+ <div class="topbar">
+  <div class="brand"><strong>MGX Auto</strong><span id="steps"></span></div>
+  <div class="actions"><button id="editorRubric" class="light">AI 判断规则</button><button id="openReview">Agent 复核</button><button id="back" class="light">返回</button><button id="next"></button></div>
+ </div>
+ <div class="workspace">
+  <aside>
+   <section id="samTools">
+    <h2>确认 SAM 选区</h2>
+    <p>从顶点向外看，边缘尽量沿表面再次上抬前的最低处。两期可分别调整。</p>
+    <div class="tools">
+     <button data-tool="shape">调整选区</button><button data-tool="lasso">重新圈选</button>
+     <button data-tool="erase">涂掉突起</button><button data-tool="pan">平移视图</button>
+    </div>
+    <div id="brushPanel" hidden><label>画笔直径　<span id="diam"></span> µm<input id="brush" type="range" min="1" max="12" step=".5" value="4"></label></div>
+    <div class="tools" id="sizing"><button id="shrink">缩小选区</button><button id="expand">放大选区</button></div>
+    <div class="tools"><button id="restoreSAM">恢复自动选区</button><button id="profileBtn">查看侧面</button></div>
+    <small id="profileInfo"></small>
+    <hr><h3>表面去噪 <span id="which"></span></h3>
+    <label class="switch"><input id="denoise" type="checkbox" checked>自动去除表面突起</label>
+    <label class="switch"><input id="noiseLayer" type="checkbox">显示修复区域</label>
+    <div class="tools"><button id="clearBrush">清除涂抹</button><button id="project">更新投影</button></div>
+    <button class="light wide" id="compareRaw">按住看去噪前</button><small id="noiseInfo"></small><button class="light wide" id="resetPatch" hidden>清除局部去噪调整</button>
+   </section>
+   <section id="cellTools" hidden>
+    <h2 id="cellTitle">确认分割与分裂</h2>
+    <small id="numbers"></small>
+    <div class="tools">
+     <button data-tool="inspect">查看关联</button><button data-tool="auto">点击重分割</button>
+     <button data-tool="outline">描边吸附</button><button data-tool="add">按手绘保留</button>
+     <button data-tool="cut">一笔切开</button><button data-tool="merge">合并相邻</button>
+     <button data-tool="insert">添加细胞</button><button data-tool="delete">删除细胞</button>
+     <button data-tool="pan">平移视图</button><button id="nextGap">定位空白</button>
+    </div>
+    <div id="qualityBox">
+     <small id="qualityInfo"></small><button class="light wide" id="nextFlag">下一处待查</button>
+    </div>
+    <div id="lineage">
+     <hr><h3>分裂候选 <span id="groups"></span></h3>
+     <div id="linkedControls">
+      <div class="tools"><button id="prevGroup">上一组</button><button id="nextGroup">下一组</button></div>
+      <div id="family"></div>
+      <div id="familyBtns" hidden>
+       <button id="approve" class="light wide">确认这组关联</button>
+       <div class="tools"><button id="assign">改选母细胞</button><button id="unlink">解除关联</button></div>
+      </div>
+     </div>
+     <div id="recalc" hidden><p>分割有变化，请更新追踪后检查分裂候选。未改动细胞的人工关联会保留。</p><button id="track" class="wide">更新追踪</button></div>
+    </div>
+   </section>
+   <div id="tip"></div>
+   <div class="tools"><button id="undo">↶ 撤销</button><button id="redo">↷ 重做</button></div>
+  </aside>
+  <div class="viewer">
+   <div class="viewtools">
+    <button id="zoomMinus" title="缩小">−</button><button id="zoomPlus" title="放大">＋</button>
+    <button id="fit">适应选区</button><button id="fitAll">全图</button>
+    <label class="switch"><input id="lines" type="checkbox" checked>轮廓</label>
+    <label class="switch" id="showSam" hidden><input id="samOutline" type="checkbox" checked>SAM 选区</label>
+    <label class="switch" id="showGaps" hidden><input id="gapLayer" type="checkbox" checked>空白</label>
+    <label class="switch" id="showIDs" hidden><input id="ids" type="checkbox">编号</label>
+    <label class="switch">对比度<input id="contrast" type="range" min="60" max="220" value="120"></label>
+   </div>
+   <div class="panes" id="panes"></div>
+   <div class="legend"><span id="key"></span><span>滚轮缩放　空格拖动　按住 H 隐藏轮廓</span></div>
+   <div id="message" aria-live="polite"></div>
+  </div>
+ </div>
+</section>
+<dialog id="wait"><h2 id="status"></h2><progress id="progress" max="100"></progress><div class="row"><small>本机计算中，请保持页面打开</small><button id="cancel" class="text">取消</button></div></dialog>
+
+<dialog id="surfaceCheck" aria-labelledby="profileTitle">
+ <div class="profileHead"><h2 id="profileTitle">表面侧视图</h2><div class="actions"><button class="light" id="closeProfile">返回</button><button id="acceptProfile" hidden>采用新选区</button></div></div>
+ <p>拖动角度，沿白线查看表面起伏。青色虚线表示选区边缘。点击曲线上重新上抬前的低点，可预览这一侧的局部调整。</p>
+ <div class="profiles"><canvas id="sectionMap" width="520" height="520"></canvas><canvas id="heightProfile" width="1000" height="510"></canvas></div>
+ <label class="profileHead">剖面角度<input id="slopeAngle" type="range" min="0" max="179" value="0"><output id="profileAngle"></output></label>
+ <small id="profileNote"></small>
+</dialog>

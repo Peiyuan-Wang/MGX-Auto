@@ -1,0 +1,35 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'unsafe-eval'; worker-src blob:; style-src 'unsafe-inline'; img-src blob: data:; connect-src 'none'">
+<title>MGX Auto · 原图自动分析</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#163134;background:#f2f6f5;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:930px;margin:auto;padding:0 25px 60px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:18px}header{padding:26px 0;border-bottom:1px solid #d5dfdd;color:#386761;font-size:14px}strong{font-size:21px;letter-spacing:.4px;color:#123e3c}strong:before{content:"⬡";font-size:26px;vertical-align:-1px;margin-right:9px;color:#038876}h1{font-size:34px;line-height:1.3;margin:36px 0 10px}p{color:#536969;margin:0 0 20px}article{background:white;border:1px solid #dae5e2;border-radius:20px;padding:28px;margin:25px 0 15px;box-shadow:0 6px 22px #18373506}label{flex:1;min-width:0;font-size:15px}.drop{display:block;position:relative;border:1.5px dashed #99afab;background:#f7fafa;border-radius:14px;padding:20px;cursor:pointer}.drop:hover,.drop:focus-within,.over{background:#edf9f5;border-color:#058671}.drop input{position:absolute;opacity:0;width:100%;height:100%;inset:0;cursor:pointer}.drop span{display:block;color:#08725f;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600;margin-top:24px;font-size:17px}small,details,footer{font-size:14px;color:#5b7171}summary{cursor:pointer}details{margin:20px 0}details p{margin:10px 0}input,select{font:inherit;width:100%;padding:7px;border:1px solid #c7d8d5;border-radius:6px;background:white}button,.btn{display:inline-block;font:600 16px system-ui;padding:14px 22px;color:white;background:#066c5c;border-radius:10px;border:none;text-decoration:none;cursor:pointer;text-align:center}button:disabled{background:#9aadaa;cursor:default}button:hover:enabled,.btn:hover{background:#064f46}#run{width:100%}.text{font-size:14px;color:#356660;background:#eaf1f0;padding:9px 14px;white-space:nowrap}#busy{margin-top:16px}progress{width:100%;accent-color:#078675}#err,#warn{color:#a34413;margin-top:12px}h2{font-size:20px;margin:0}img{width:100%;display:block;border-radius:12px;margin-top:18px}#stats{margin:12px 0 0;font-variant-numeric:tabular-nums}fieldset{padding:0;border:0;margin:0;min-width:0}[hidden]{display:none!important}@media(max-width:640px){.row{align-items:stretch;flex-direction:column}article{padding:18px}h1{font-size:26px}.drop span{margin-top:8px}header{font-size:12px}}
+</style>
+<main id="home">
+<header><strong>MGX Auto</strong><span class="version">试用版 0.8</span><span class="entryTools"><button id="openRubric">AI 判断规则</button><button id="openConnect">本机离线 · 连接设置</button></span></header>
+<section id="pick"><h1>从显微图像到细胞面积与谱系</h1>
+<p>选择同一样本的两份原图。先确认 SAM 选区，再检查细胞分割和分裂，最后下载结果。只选第一份可测面积。</p>
+<article><fieldset id="controls">
+<div class="row">
+<label class="drop">0 h　初始图像<input type="file" id="f0" accept=".tif,.tiff,.czi"><span id="n0">＋ 选择文件或拖到这里</span><small id="s0">CZI / 多页 TIFF</small></label>
+<label class="drop">24 h　后期图像<input type="file" id="f1" accept=".tif,.tiff,.czi"><span id="n1">＋ 选择文件或拖到这里</span><small id="s1">计算亲子关系和不对称性时需要</small></label>
+</div>
+<details id="settings"><summary>图像设置　·　默认自动读取，缺少标定时展开</summary>
+<p>两份图共用以下手动设置。留空会分别读取文件。样例中 XY 约为 0.207566 µm，Z 层距为 0.5 µm，请以实际采集参数为准。</p>
+<div class="row">
+<label>XY 像素（µm）<input id="xy" type="number" step="any" min="0.075" max="0.6" placeholder="自动"></label>
+<label>Z 层距（µm）<input id="z" type="number" step="any" min="0.1" max="2" placeholder="自动"></label>
+<label>选区半径（µm）<input id="radius" type="number" step="any" min="15" max="60" placeholder="自动"></label>
+<label>第一层位置<select id="order"><option value="auto">自动判断</option><option value="top">表面侧</option><option value="bottom">内部侧</option></select></label>
+</div>
+<label>本组图像备注（选填，换图后清除）<input id="protocol" maxlength="260" placeholder="例如，排除外围原基，过渡区不清时交人工复核"></label>
+<small>备注会随选中案例发送。长期标准请在首页「AI 判断规则」中保存。请勿填写姓名、文件名或其他敏感信息。实际测量按细胞中心是否在选区内计算。</small></details>
+<button id="run" disabled>提取表面，查看 SAM 选区</button></fieldset>
+<div class="row" style="margin-top:12px"><small>原图保留在本机。Project Signal 沿法线取样 2–4 µm。</small><button class="text" id="reset" hidden>清空文件</button></div>
+<div id="err" role="alert"></div></article>
+</section>
+<article id="result" hidden><div class="row"><h2>分析完成</h2><a class="btn" id="download">再次下载结果 ZIP</a></div><p id="stats"></p><div id="warn"></div>
+<button class="text" id="resume">返回复核</button>　<button id="fresh" class="text">换一组原图</button><a id="full" target="_blank" rel="noopener"><img id="preview" alt="原图投影与自动细胞轮廓"></a>
+<small>点击图片放大。双期结果右图标注为后期编号 / 初始母细胞编号，橙色轮廓请优先核查。</small>
+</article>
+<footer>适用于画面中央、细胞壁较亮的单通道灰度 Z 堆栈。结果含 MGXM 网格、JPG 热图和 Excel 表。选区与谱系是算法估计，使用前请核对边缘、分割和分裂候选。MGXM 2.0 的桌面端兼容性仍需核实。</footer>
+</main>

@@ -1,0 +1,68 @@
+<dialog id="connection" class="mg" aria-labelledby="connectionTitle">
+ <div class="strip"><h2 id="connectionTitle">选择判断方式</h2><button class="alt" id="endConnect">完成</button></div>
+ <p id="howConnect">分割和测量始终在本机运行。只有在复核时同意发送，Agent 才会收到选中案例的证据图、指标和已启用的判断规则。</p>
+ <div id="standalone" hidden>这是离线版，可在「Agent 复核」查看对照图。要让模型判断，请解压试用包，用系统对应的启动器打开本机服务，再选择原图。</div>
+ <section id="connectFields" hidden>
+ <label>判断方式<select id="provider"><option value="local">本地算法 · 不联网</option><option value="api">OpenAI API · 按 API 用量计费</option><option value="chatgpt">ChatGPT · 使用已授权套餐</option></select></label>
+ <section id="apiConfig" hidden>
+ <p id="keyInfo"></p><div class="strip"><input id="secret" type="password" placeholder="输入自己的 OpenAI API Key" aria-label="OpenAI API Key" autocomplete="off" spellcheck="false"><button id="putKey">使用密钥</button><button class="alt" id="dropKey">清除</button></div>
+ <small>密钥只保存在本机服务内存中。用完后清除或关闭服务。</small>
+ </section>
+ <section id="chatConfig" hidden>
+ <p id="chatInfo" role="status"></p>
+ <div id="networkPanel">
+  <div class="strip"><b id="networkLabel">登录网络</b><button class="alt" id="checkNetwork">检查登录网络</button></div>
+  <small>仅访问 OpenAI 的公开登录配置和验证公钥。无需账号，不发送实验图，也不消耗模型额度。更改系统代理后请重启程序。</small>
+  <div id="networkResult" role="status" hidden></div>
+  <button id="copyNetwork" class="alt" hidden>复制诊断信息</button>
+  <small id="copyStatus" role="status"></small>
+ </div>
+ <select id="account" aria-label="选择账号"></select>
+ <div class="strip" style="margin:10px 0"><button data-oai-siwc-button id="beginChat">Continue with ChatGPT</button><button class="alt" id="reauth">重新授权套餐</button><button class="alt" id="exitChat">退出</button></div>
+ <small>登录时将请求使用套餐额度。仅登录身份无法推理，可用性取决于账号、客户端和模型权限。<a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">查看用量 ↗</a></small>
+ </section>
+ <section id="modelsConfig" hidden><hr>
+ <label>模型名称<div class="strip"><input id="model" list="availableModels" maxlength="128" spellcheck="false" placeholder="输入支持多图的模型 ID"><button class="alt" id="listModels">获取列表</button></div></label>
+ <datalist id="availableModels"></datalist><small id="modelNote">请选支持图像和结构化输出的模型。失败时可继续人工复核，程序不会切换计费方式。</small>
+ </section>
+ </section>
+ <div role="alert" class="problem" id="connectErr"></div>
+</dialog>
+<dialog id="review" class="mg" aria-labelledby="reviewTitle">
+ <div class="strip banner"><div><h2 id="reviewTitle">Agent 复核</h2><small id="reviewSub"></small></div><div class="strip"><button id="reviewSettings" class="alt">连接设置</button><button id="applyDraft" hidden>应用草稿</button><button id="closeReview" class="alt">返回编辑</button></div></div>
+ <div class="revBody">
+  <section class="revSide">
+   <div class="strip"><b id="numCases"></b><button class="alt" id="locate">图中定位</button></div>
+   <input id="caseSearch" type="search" placeholder="搜索编号或问题" aria-label="搜索编号或问题">
+   <select id="caseFilter" aria-label="筛选"><option value="">所有类型</option><option value="sam">SAM 选区</option><option value="noise">表面去噪</option><option value="segmentation">细胞分割</option><option value="lineage">亲子与分裂</option><option value="double">双后代</option><option value="multiple">多于两个后代</option><option value="pending">尚未判断</option><option value="result">已获建议</option><option value="defer">需人工查看</option></select>
+   <div id="caseList"></div>
+  </section>
+  <section id="caseView">
+   <div class="strip"><h2 id="caseTitle"></h2><small id="caseStep"></small></div>
+   <div class="strip ruleStrip"><div id="activeRules"></div><button id="reviewRubric">AI 判断规则</button></div>
+   <div id="bendPanel" hidden>
+    <div class="bendControls"><label for="boundaryMode">边界调整</label>
+     <select id="boundaryMode" aria-label="边界调整方式"><option value="auto">允许局部微调</option><option value="only">仅调局部边界</option><option value="off">只用原有候选</option></select>
+     <select id="boundaryTarget" aria-label="指定微调对象" hidden></select>
+     <small id="bendNote"></small>
+    </div>
+   </div>
+   <div id="advice" hidden><button id="reviewAgain" class="alt" hidden>重新判断</button><b id="proposal"></b><div id="reason"></div><div id="ruleChecks" hidden></div><div id="nextCheck"></div><div id="bendDetails" hidden></div><div id="impact"></div><small id="citations"></small>
+    <div class="strip" id="decisions"><button id="take">采纳到草稿</button><button id="decline" class="alt">拒绝</button><button id="later" class="alt">留给人工</button></div>
+   </div>
+   <div id="evPics"></div>
+   <details id="contextDetails"><summary>发送的指标和候选操作</summary><div id="evContext"></div><ul id="evOptions"></ul></details>
+  </section>
+ </div>
+ <div class="sendBar">
+  <div class="strip"><div id="recap" role="status"></div><button id="cancelReview" hidden>停止后续请求</button></div>
+  <div id="reviewError" class="problem" role="alert"></div>
+  <div class="strip" id="sendControls">
+   <select id="sendScope" aria-label="发送范围"><option value="1">仅当前案例</option><option value="5">从当前起最多 5 项</option><option value="10">从当前起最多 10 项</option><option value="all">筛选内全部未判断项</option></select>
+   <label class="switch"><input id="consent" type="checkbox">我允许将选中案例的图像、指标和启用的规则发送给 OpenAI</label><button id="send">请 Agent 判断</button>
+  </div>
+  <small id="cost"></small><a id="usage" hidden href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">管理 ChatGPT 用量 ↗</a>
+ </div>
+</dialog>
+<dialog id="zoomEvidence" class="mg"><div class="strip"><b id="imageText"></b><button id="endZoom" class="alt">关闭</button></div><img id="largeEvidence" alt="放大证据图"></dialog>
+<dialog id="welcome" class="mg"><h2>已授权使用 ChatGPT 套餐</h2><p>选择 ChatGPT 判断时，符合条件的请求会消耗套餐额度或积分。你可以在 <a href="https://chatgpt.com/settings/usage" target="_blank" rel="noopener noreferrer">ChatGPT 设置</a> 中管理用量。</p><button id="understand">知道了</button></dialog>

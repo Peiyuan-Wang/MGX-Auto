@@ -1,0 +1,60 @@
+.mg{padding:23px;width:min(560px,96vw);max-width:98vw;font-size:14px;line-height:1.55;box-shadow:0 20px 90px #10242435}
+.mg::backdrop{background:#0c252ac2}
+.mg p{font-size:14px;margin:14px 0;color:#3d605b}
+.mg a{color:#087361}.mg button,#openConnect{font-size:14px;padding:10px 15px;border-radius:9px;white-space:nowrap}
+.mg .alt,#openConnect{background:#e7f1ef;color:#236054}
+.mg .alt:enabled:hover,#openConnect:enabled:hover{background:#d6eae4}
+.mg button:disabled{cursor:default;opacity:.55}
+.mg small{font-size:13px;display:block;margin-top:5px}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.strip input,.mg select{min-width:0}.mg input,.mg select{font-size:14px}
+.problem{color:#a04315;font-weight:550;overflow-wrap:anywhere}
+.problem:not(:empty){margin:8px 0}
+#standalone,#advice{background:#e8f6ef;padding:12px 16px;border-radius:10px}
+#beginChat{background:#121212;color:white;font:500 14px system-ui}
+#review[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto;padding:0;width:min(1280px,96vw);height:93dvh;max-height:97dvh;overflow:hidden}
+.banner,.sendBar{padding:14px 22px}.banner{border-bottom:1px solid #dde8e4}
+.banner small{margin:0}.sendBar{border-top:1px solid #dde8e4}
+.revBody{display:grid;min-height:0;grid-template-columns:258px minmax(0,1fr)}
+.revSide{display:flex;flex-direction:column;min-height:0;background:#f4f8f7;padding:13px;gap:9px;border-right:1px solid #dde8e4}
+#caseList,#caseView{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+#caseList button{white-space:normal;font-size:13px;display:block;border:1px solid transparent;background:none;color:#284d47;width:100%;text-align:left;padding:9px}
+#caseList button:hover{background:#e3eeea}
+#caseList button.selected{background:#d8eee7;border-color:#79bcaa;color:#014c41}
+#caseList small{font-weight:400;margin-top:2px;font-size:12px}
+#caseList .marked small{color:#057565;font-weight:600}
+#caseView{padding:18px 22px}#caseTitle{font-size:17px}
+#evPics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:12px}
+#evPics button{display:block;white-space:normal;text-align:left;border:2px solid transparent;color:#365751;background:#f2f6f6;padding:6px;cursor:zoom-in;font-size:13px;font-weight:500}
+#evPics button.recommended{border-color:#0d967c}
+#evPics img{object-fit:contain;border-radius:5px;margin:0 0 6px;background:#0c171a;height:clamp(175px,32vh,450px)}
+#zoomEvidence{width:fit-content;max-width:96vw;padding:14px}#largeEvidence{width:auto;min-width:min(70vw,700px);max-width:90vw;max-height:77dvh;object-fit:contain;background:#101b1e}
+#evContext{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:8px}
+#sendScope{width:auto}#sendControls{flex-wrap:wrap;justify-content:flex-end}
+#recap{color:#08675a}#recap:not(:empty){margin-bottom:5px}
+#cost{overflow-wrap:anywhere}#advice{margin-top:12px}#advice b{font-size:15px;color:#025d50}
+#decisions{justify-content:start;margin-top:10px}#nextCheck{color:#465e60}
+#editor #openReview{background:#e3f2ea;border:1px solid #aacfbf;color:#126453}
+@media(max-width:850px){.revBody{grid-template-columns:185px 1fr}.banner,.sendBar,#caseView{padding:10px}.mg .strip{flex-wrap:wrap}#evPics{grid-template-columns:1fr}.revSide{padding:8px}#review[open]{width:98vw;height:96dvh}#review button{font-size:12px;padding:8px}}
+
+#evPics button small{margin:1px 0;font:12px ui-monospace,monospace;color:#627874}
+#impact:not(:empty){margin-top:4px;color:#18584d}
+
+#networkPanel{padding:12px 14px;border:1px solid #d5e6e1;border-radius:12px;background:#f4f9f7;margin:10px 0 13px}
+#networkResult{white-space:pre-line;font-size:13px;margin:10px 0;color:#156051}
+#networkResult.issue,#chatInfo.issue{color:#96411d}
+#copyStatus:empty{display:none}
+#networkPanel .strip{flex-wrap:wrap}
+#networkPanel button{padding:7px 12px}
+
+#networkLabel{flex:1;min-width:140px}#networkLabel.issue{color:#96411d}
+#bendPanel{margin:8px 0 12px}
+.bendControls{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.bendControls label{font-weight:600;flex:0 0 auto;color:#1d554d;font-size:13px}
+.bendControls select{border-color:#b8d6ce;color:#154840;background:#fff;width:auto;padding:6px 8px;font-size:13px}
+#bendNote{margin:0;color:#53736b;font-size:12px;flex:1;min-width:185px}
+#bendDetails:not([hidden]){padding:8px 12px;border:1px solid #cce4d5;background:#fff;border-radius:8px;font-size:13px;margin:8px 0;color:#115f50;overflow-wrap:anywhere}
+#reviewAgain{float:right;font-size:13px;background:#fff;color:#1b6359;padding:7px 12px;margin:0 0 4px 8px}
+#reviewAgain:enabled:hover{background:#d8ebe2}
+#proposal,#reason{overflow-wrap:anywhere}
+#evPics img{background:#0a171a}
