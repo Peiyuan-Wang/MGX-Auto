@@ -43,7 +43,7 @@ function renderList(){
 function renderActions(){
  const c=currentCase,n=drafts().length,send=batch(),busy=!!reviewBusy
  $('reviewSettings').textContent=providerTitle()+' · 设置'
- $('reviewSub').textContent=(phase==='sam'?'01  选区和表面':scene?.dirty?'02  仅核查分割，关联需先更新追踪':'02  细胞和亲子关系')+'　·　已获建议 '+caseRows.filter(q=>q.answer).length+' 项'
+ $('reviewSub').textContent=(phase==='sam'?'01  选区和表面':frames.length===1?'02  细胞分割':scene?.dirty?'02  仅核查分割，关联需先更新追踪':'02  细胞和亲子关系')+'　·　已获建议 '+caseRows.filter(q=>q.answer).length+' 项'
  for(const id of ['closeReview','reviewSettings','caseSearch','caseFilter','consent','sendScope','take','decline','later','applyDraft'])$(id).disabled=busy
  if(c?.answer?.pick.bend&&c.packet?.previewFor!==c.answer.id)$('take').disabled=true
  $('applyDraft').disabled=busy||!bookReady;$('applyDraft').hidden=!n;$('applyDraft').textContent='应用 '+n+' 项草稿'
@@ -154,6 +154,7 @@ async function showCase(c){
  finally{reviewBusy='';$('recap').textContent='';renderActions()}
 }
 function openReview(){
+ if(phase==='sam'&&frames[0]?.layer==='L2')return tell('请用双层对照与侧面剖面核查 L2。完成分割后可使用 Agent 复核细胞。')
  if(job||gesture||!frames.length||$('review').open)return
  const target=phase==='cells'&&chosen.id?agentTarget(chosen.i,chosen.id):null
  if(!caseRows.length)caseRows=agentQueue()
@@ -349,7 +350,11 @@ function withEdit(state,i,change,protect=false){
   throw Error('这次改动会碰到已确认的细胞或关联。请撤回冲突的草稿，或返回图中手改。')
  locked[i]=Array.from(new Set(mapped.concat(affected)))
  const cells=state.cells.slice(),edits=state.edits.slice();cells[i]=change.cell;edits[i]++
- return {...state,cells,edits,overrides,agentLinks,locked,protectedGaps,dirty:frames.length===2,links:[]}
+ if(state.conflicts?.length){
+  const other=1-i,g=cells[other]
+  cells[other]={...g,cells:g.cells.map(r=>({...r,flags:r.flags.filter(t=>!t.startsWith('两格对应一格'))}))}
+ }
+ return {...state,cells,edits,overrides,agentLinks,locked,protectedGaps,dirty:frames.length===2,links:[],conflicts:[]}
 }
 async function draftScene(list){
  let state=scene

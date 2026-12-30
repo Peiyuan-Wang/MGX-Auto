@@ -1,0 +1,82 @@
+<dialog id="study" aria-labelledby="studyTitle">
+ <div class="stTop">
+  <div class="stBrand"><strong>MGX Auto</strong><h2 id="studyTitle">实验分组与结果统计</h2></div>
+  <div class="stActions">
+   <button id="stRefresh" class="stPlain">刷新</button>
+   <button id="stOptions" class="stPlain">输出设置</button>
+   <button id="stAllExcel" class="stLight">导出本项目 Excel</button>
+   <button id="stExcel">导出所选组 Excel</button>
+   <button id="stClose" class="stPlain" aria-label="关闭统计，返回分析">返回分析　×</button>
+  </div>
+ </div>
+ <div class="stLayout">
+  <div class="stSide">
+   <section id="projectControls">
+    <div class="stSideHead"><b>项目</b><button class="stPlain" id="stNewProject">＋ 新建</button><button class="stPlain" id="stEditProject">编辑</button></div>
+    <select id="stProject" aria-label="当前项目"></select>
+   </section>
+   <label id="stLayerLabel" for="stLayer">统计细胞层
+    <select id="stLayer"><option value="L1">L1</option><option value="L2">L2</option></select>
+   </label>
+   <div class="stSideHead"><b>实验组 <span id="stCount"></span></b><button class="stPlain" id="stAll">全选</button></div>
+   <div id="stGroups"></div>
+   <button id="stNewGroup" class="stLight">＋ 新建实验组</button>
+   <small>统计与导出仅含所选细胞层。两层各占一条记录，共用组容量，点「编辑」可扩至 50 条。</small>
+   <div class="stDisk">
+    <b id="stLocation"></b>
+    <small id="stStorageTip"></small>
+    <div class="stActions"><button class="stPlain" id="stBackup">备份</button><button class="stPlain" id="stRestore">导入备份</button>
+     <button class="stPlain" id="stUndo">恢复上一版</button></div>
+    <input id="stFile" hidden type="file" accept=".json,application/json">
+   </div>
+  </div>
+  <div class="stMain">
+   <nav id="stNav" aria-label="统计视图">
+    <button data-tab="list">样本管理</button>
+    <button data-tab="meanSize">0 h / 单期细胞大小</button>
+    <button data-tab="rate">细胞分裂比例</button>
+    <button data-tab="meanAsy">分裂不对称性</button>
+    <button data-tab="meanRgr">细胞生长速率</button>
+    <select id="stMetric" aria-label="更多统计指标"></select>
+   </nav>
+   <div id="stMsg" role="status"></div>
+   <div id="stContent"></div>
+  </div>
+ </div>
+</dialog>
+<dialog id="stEdit" class="mg" aria-labelledby="stEditTitle">
+ <form id="stForm">
+  <h2 id="stEditTitle"></h2>
+  <p id="stEditNote"></p>
+  <label id="stSaveProjectLabel" hidden>所属项目<select id="stSaveProject"></select></label>
+  <label id="stSampleLabel">样本名称<input id="stSampleName" maxlength="60" autocomplete="off" required></label>
+  <label id="stTargetLabel">所属实验组<select id="stTarget"></select></label>
+  <label id="stGroupLabel"><span id="stGroupCaption">组名</span><input id="stGroupName" maxlength="60" autocomplete="off" placeholder="例如，对照组" required></label>
+  <label id="stCapacityLabel">样本容量（1 至 50）<input id="stCapacity" type="number" required min="1" max="50" value="12"></label>
+  <div id="stEditError" role="alert" class="problem"></div>
+  <div class="stActions"><button type="button" id="stRemove" class="stDanger">删除</button>
+   <button type="button" id="stCancel" class="alt">取消</button><button id="stCommit" type="submit">保存</button></div>
+ </form>
+</dialog>
+<dialog id="stBulk" class="mg" aria-labelledby="stBulkTitle">
+ <form id="stBulkForm">
+  <h2 id="stBulkTitle"></h2>
+  <label id="stBulkMoveField">目标实验组<select id="stBulkTarget"></select></label>
+  <label id="stBulkGroupField">新组名<input id="stBulkName" maxlength="60" autocomplete="off"></label>
+  <div id="stBulkRenameFields">
+   <label>名称前缀<input id="stBulkPrefix" maxlength="57" autocomplete="off" placeholder="例如，样本"></label>
+   <label>起始编号<input type="number" min="1" max="999999" id="stBulkStart" value="1" required></label>
+  </div>
+  <p id="stBulkNote"></p>
+  <div id="stBulkPreview"></div>
+  <div id="stBulkError" role="alert" class="problem"></div>
+  <div class="stActions">
+   <button type="button" id="stBulkCancel" class="alt">取消</button>
+   <button type="submit" id="stBulkConfirm">确认</button>
+  </div>
+ </form>
+</dialog>
+<dialog id="stDetail" aria-labelledby="stDetailName">
+ <div class="stTop"><h2 id="stDetailName"></h2><button id="stDetailClose" class="stLight">关闭　×</button></div>
+ <div id="stDetailBody"></div>
+</dialog>

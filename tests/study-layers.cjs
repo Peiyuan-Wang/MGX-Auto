@@ -1,0 +1,116 @@
+// Exercise both layers of the same acquisition in one isolated browser project.
+const {chromium}=require('playwright')
+const {pathToFileURL}=require('node:url')
+const assert=require('node:assert/strict'),path=require('node:path'),fs=require('node:fs')
+const out='checks/v15/layers'
+fs.mkdirSync(out,{recursive:true})
+const {summarize,studySnapshot}=Function(fs.readFileSync('export.js','utf8')+'\nreturn {summarize,studySnapshot}')()
+function result(i,layer,delta=0){
+ const area=(layer==='L2'?50:20)+i+delta
+ const geom={count:1,area:60,projectedArea:Math.PI*16,radius:4,arc:1,curvature:.05,profiles:15}
+ const d={early:[{id:1,center:[1,2,3],area}],late:[{id:1,area:area+2,center:[1,3,4],parent:1,autoParent:1,overlap:.9,reasons:[]}],sam:[geom,geom],meta:{}}
+ if(layer==='L2'){
+  d.layer=layer
+  d.layerInfo=[1,2].map(depth=>({depth,thickness:1.2,corrections:0,coverage:.87,lowConfidence:.07,medianDepth:4.8}))
+ }
+ summarize(d)
+ return studySnapshot(d,[{name:i+'-0.tif'},{name:i+'-24.tif'}],[(''+i).repeat(64),String.fromCharCode(96+i).repeat(64)])
+}
+;(async()=>{
+ const browser=await chromium.launch({channel:'chrome',headless:true,args:['--disable-background-networking']})
+ const p=await browser.newPage({offline:true,acceptDownloads:true,viewport:{width:1440,height:920}})
+ const errors=[],prompts=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.on('request',r=>{if(/^https?:/.test(r.url()))errors.push(r.url())})
+ p.on('dialog',d=>{prompts.push(d.message());d.accept()})
+ p.setDefaultTimeout(9000)
+ const ready=()=>p.waitForFunction(()=>$('study').open&&!$('stRefresh').disabled)
+ const read=()=>p.evaluate(async()=>(await studyStorage.load()).book.projects[0])
+ const click=id=>p.click('#'+id)
+ const filter=layer=>p.selectOption('#stLayer',layer)
+ const shot=k=>p.screenshot({path:out+'/'+k+'.png'})
+ const rows=()=>p.locator('[data-detail]').allTextContents()
+ async function feed(layer,i,delta=0){
+  if(await p.isVisible('#study'))await click('stClose')
+  await p.evaluate(r=>{$('sampleName').value='样本 '+r.files[0][0];$('result').hidden=false;$('pick').hidden=true;studyUI.setResult(r)},result(i,layer,delta))
+  await click('assignPair')
+  await p.waitForSelector('#stEdit[open]')
+  assert.equal(await p.inputValue('#stLayer'),layer)
+  assert.match(await p.textContent('#stEditTitle'),new RegExp(layer))
+  if(layer==='L2'&&!delta){
+   assert.match(await p.textContent('#stEditNote'),/另一层已在「实验组 1」保存/)
+   assert.equal(await p.inputValue('#stSampleName'),'样本 '+i)
+  }
+  await p.fill('#stSampleName','样本 '+i)
+  await click('stCommit')
+  await p.waitForSelector('#stEdit',{state:'hidden'})
+  await ready()
+  assert.match(await p.textContent('#savePairLabel'),new RegExp('已保存到 '+layer))
+ }
+ try{
+  await p.goto(pathToFileURL(path.resolve('dist/MGX-Auto-0.15.1.html')).href)
+  for(const i of [1,2])for(const layer of ['L1','L2'])await feed(layer,i)
+  assert.deepEqual(prompts,[])
+  const initial=await read(),early=initial.samples.filter(s=>!s.result.layer)
+  assert.equal(initial.samples.length,4)
+  assert.deepEqual(await rows(),['样本 1','样本 2'])
+  assert.equal(await p.isVisible('#stBatchImport'),false)
+  assert.equal(await p.isVisible('.overlapNotice'),false)
+  await feed('L2',1,1)
+  assert.equal(prompts.length,1)
+  assert.match(prompts[0],/替换 L2/)
+  const changed=await read()
+  assert.equal(changed.samples.length,4)
+  assert.deepEqual(changed.samples.filter(s=>!s.result.layer),early)
+  assert.equal(changed.samples[1].result.meanSize,52)
+  await shot('l2')
+  await p.locator('[data-detail]').first().click()
+  assert.equal(await p.locator('#stDetail .stProjection tbody tr').count(),2)
+  assert.match(await p.textContent('#stDetail .stProjection'),/低置信比例/)
+  await shot('detail');await click('stDetailClose')
+  await p.click('[data-tab=meanSize]')
+  assert.equal(await p.locator('circle[data-detail]').count(),2)
+  assert.equal(await p.locator('.stAnalysis .stTable tbody tr').first().locator('td').nth(2).textContent(),'52')
+  await filter('L1')
+  assert.equal(await p.locator('circle[data-detail]').count(),2)
+  assert.equal(await p.locator('.stAnalysis .stTable tbody tr').first().locator('td').nth(2).textContent(),'21.5')
+  await p.click('[data-tab=list]')
+  assert.equal(await p.isVisible('#stBatchImport'),true)
+  await p.check('#stBatchAll')
+  await filter('L2')
+  assert.equal(await p.locator('[data-batch]:checked').count(),0)
+  const rank=p.locator('[data-rank]').last()
+  await rank.fill('1');await rank.press('Enter');await ready()
+  assert.deepEqual(await rows(),['样本 2','样本 1'])
+  assert.deepEqual((await read()).samples.filter(s=>!s.result.layer),early)
+  await p.check('#stBatchAll')
+  await click('stBatchRename');await p.fill('#stBulkPrefix','内层')
+  await click('stBulkConfirm');await ready()
+  assert.deepEqual(await rows(),['内层-01','内层-02'])
+  for(const layer of ['L1','L2']){
+   await filter(layer)
+   const [file]=await Promise.all([p.waitForEvent('download'),click('stAllExcel')])
+   assert.ok(file.suggestedFilename().includes(layer))
+   await file.saveAs(out+'/'+layer+'.xlsx')
+  }
+  await p.check('#stBatchAll');await click('stBatchDelete');await click('stBulkConfirm');await ready()
+  assert.deepEqual((await read()).samples,early)
+  assert.ok(await p.isDisabled('#stAllExcel'))
+  await click('stUndo');await ready()
+  assert.deepEqual(await rows(),['内层-01','内层-02'])
+  await p.reload()
+  await click('openStudy');await ready()
+  assert.equal(await p.inputValue('#stLayer'),'L1')
+  assert.deepEqual(await rows(),['样本 1','样本 2'])
+  await filter('L2')
+  assert.deepEqual(await rows(),['内层-01','内层-02'])
+  await p.setViewportSize({width:390,height:880})
+  assert.ok(await p.evaluate(()=>$('study').scrollWidth<=$('study').clientWidth+1))
+  assert.deepEqual(errors,[])
+  console.log('PASS: independent L1/L2 save, edit, chart, order, bulk, delete/undo, XLSX, reload and narrow screen')
+ }catch(err){
+  console.log(errors,await p.evaluate(()=>[$('stEditError')?.textContent,$('stMsg')?.textContent]))
+  await shot('failure')
+  throw err
+ }finally{await browser.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})

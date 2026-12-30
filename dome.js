@@ -5,7 +5,15 @@ function propose(im,opt={}){
  const {W,H,L,s,dz,ht}=im
  const x0=Math.floor(W/2),y0=Math.floor(H/2)
  const save=(poly,method,cx=x0,cy=y0,peakX=cx,peakY=cy,coverage=0)=>{
-  im.domeInfo={method,cx,cy,peakX,peakY,radius:Math.sqrt(polyArea(poly)/Math.PI)*s,coverage}
+  const radius=Math.sqrt(polyArea(poly)/Math.PI)*s
+  let warning=''
+  // Flag small or poorly supported fits. Forcing a typical diameter would
+  // hide real stage differences and include adjacent primordia.
+  if(method!=='manual-radius'){
+   if(radius<.09*Math.min(W,H)*s)warning='自动选区相对视野偏小，请检查 Z 方向、层距和侧面谷底。'
+   else if(method==='fallback'||coverage<.38)warning='能确认谷底的方向较少，请检查侧面并调整范围。'
+  }
+  im.domeInfo={method,cx,cy,peakX,peakY,radius,coverage,warning}
   return poly
  }
  const fallback=()=>save(legacyPropose(im,opt),'fallback')
@@ -110,5 +118,20 @@ function propose(im,opt={}){
   points.push([clamp(cx+radius*cos[i]/s,3,W-4),clamp(cy+radius*sin[i]/s,3,H-4)])
  }
  if(!validPoly(points))return fallback()
- return save(points,'valley',cx,cy,peakX,peakY,coverage)
+ save(points,'valley',cx,cy,peakX,peakY,coverage)
+ // The 0.9 outline is final. Derive review-only indicators from the very
+ // same sampled profiles, without changing any coordinates or fit terms.
+ const radii=points.map(([x,y])=>Math.hypot(x-peakX,y-peakY)*s)
+ const interpolated=points.map((_,k)=>{
+  const local=Array.from({length:5},(_,j)=>circular(k*6,j-2).valley).filter(Boolean)
+  return local.length<3||quant(local,.5)<=.64*common
+ })
+ let gap=0,run=0
+ for(let j=0;j<2*count;j++){
+  run=profiles[j%count].valley?0:run+1
+  gap=Math.max(gap,run)
+ }
+ Object.assign(im.domeInfo,{interpolated,minRadius:Math.min(...radii),maxRadius:Math.max(...radii),
+  largestGapDeg:gap*360/count,textureUsed:false})
+ return points
 }

@@ -78,7 +78,7 @@ function insertCell(im,labels,points,mask){
  check(!quality||list.every(j=>quality[j]>0),'缺少有效表面，无法添加完整细胞。请检查投影。')
  check(disk(list),'新细胞必须闭合且没有空洞，请沿一格空白的外缘重画。')
  const info=patchInfo(im,list)
- check(mask[Math.round(info.ys)*W+Math.round(info.xs)],'新细胞的中心须在 SAM 选区内。可返回选区调整范围。')
+ check(mask[Math.round(info.ys)*W+Math.round(info.xs)],'新细胞的中心及完整轮廓须在 SAM 选区内。可返回选区调整范围。')
  check(info.area>=Math.max(.65,8*s*s),'这段笔迹太小，请重新圈出完整细胞。')
  let last=0
  for(const v of labels)if(v>last)last=v

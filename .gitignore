@@ -46,3 +46,11 @@ credentials.json
 *.ht
 *.quality
 *样本对照*.html
+
+# Local experiment data and exports
+study.sqlite*
+study-v12.sqlite*
+study-v13.sqlite*
+study-v14.sqlite*
+study-v15.sqlite*
+*-实验记录.json

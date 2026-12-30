@@ -1,0 +1,32 @@
+.pickSetup{margin:0 0 22px;align-items:flex-end;gap:28px}.pickSetup label{display:flex;align-items:center;gap:12px;white-space:nowrap;font-weight:600;color:#285653}.pickSetup input{min-width:0;flex:1;font-size:15px;font-weight:400;padding:11px}
+.modeSwitch{display:flex;gap:4px;background:#eaf2f0;border-radius:12px;padding:4px}.modeSwitch button{padding:10px 15px;font-size:15px;background:none;color:#436965;flex:1 0 auto}.modeSwitch [aria-pressed=true]{background:white;box-shadow:0 1px 5px #16313421;color:#006557}.modeSwitch button:hover:enabled{background:#d9eee9;color:#035e52}
+.outLine{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin:16px 0}.outLine small,#outHint{color:#426963;font-size:14px}
+#outDialog{width:min(840px,94vw);max-height:90dvh;color:#183e38;border-radius:18px;padding:24px;border:1px solid #c0dbd3}
+#outDialog .outLine:last-child{margin:4px 0 0;justify-content:flex-end}
+#outHint{margin:5px 0 16px}
+#outPanel fieldset{padding:10px 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(236px,1fr));gap:6px;border-top:1px solid #dce9e6}
+#outPanel legend{font-size:15px;font-weight:600;padding-right:12px}
+#outPanel legend button{font-size:13px;margin-left:12px;padding:5px 8px}
+#outPanel label{display:flex;align-items:center;font-size:14px;gap:6px;cursor:pointer;padding:4px;background:#f5f9f8;border-radius:6px}
+#outPanel input{width:16px;height:16px;accent-color:#007668;flex-shrink:0}
+#outNotice{font-size:14px;color:#8b450e;margin-bottom:12px}
+#resultTitle{overflow-wrap:anywhere}#result .btn{flex-shrink:0}
+#samSummary{margin:16px 0}table.measure{border-collapse:collapse;background:white;font-size:14px;line-height:1.4;text-align:right;min-width:670px;width:100%;font-variant-numeric:tabular-nums}
+table.measure th,table.measure td{padding:10px 6px;border-bottom:1px solid #dbe8e4}table.measure th{background:#eef7f4;color:#325b55;font-size:13px}
+#projectControls{border-bottom:1px solid #dae8e5;padding-bottom:14px;margin-bottom:14px}#stProject{width:100%}
+#stNav{align-items:center;flex-wrap:wrap;gap:4px}
+#stNav #stMetric{width:210px;margin:0 0 5px auto;color:#175e53;border:1px solid #bbd5ce;font-size:14px}
+#stNav #stMetric:has(option:checked:not([value=""])){background:#ddf3eb}
+#study input[data-rank]{width:56px;font-size:14px;padding:4px 5px}
+.stAnalysis>div,.stChart{min-width:0}
+#stReference{width:auto;max-width:100%;margin:8px 12px}
+#stEdit{max-height:92dvh;overflow:auto}
+@media(max-width:760px){.pickSetup{flex-direction:column;gap:12px;align-items:stretch}.pickSetup label{flex:auto}.modeSwitch button{padding:10px}.outLine button{font-size:14px}#stNav #stMetric{margin-left:0}}
+#study #stProject{width:100%;min-width:0}
+#study .stPanel:has(input[data-rank]) .stTable :is(th,td){padding:10px 8px}
+#study .stTable button[data-edit]{white-space:nowrap!important}
+#study .stTable td.stWrap:has([data-detail]){min-width:115px}
+#study .overlapNotice{font-size:14px;background:#fff3e5;color:#814516;padding:9px 15px;border-radius:9px;margin:0 0 12px}
+#stNav #stMetric{width:min(266px,100%)}
+#outDialog #outNotice{color:#526c68}
+#outDialog #outNotice.problem{color:#a34413}

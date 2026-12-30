@@ -30,7 +30,7 @@ set "result=%ERRORLEVEL%"
 if not "%result%"=="0" if "%mode%"=="--open" pause
 endlocal & exit /b %result%
 :unsupported
-echo This app requires Windows x64 or ARM64. You can still open MGX-Auto-0.8.html offline.
+echo This app requires Windows x64 or ARM64. You can still open MGX-Auto-0.15.1.html offline.
 goto failure
 :missing
 echo Extract the full ZIP including runtime and service to a private folder before starting.

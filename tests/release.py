@@ -68,7 +68,8 @@ def verify(label, path):
                    'runtime/manifest.json', 'service/app.html', 'service/server.mjs',
                    'service/chatgpt.mjs', 'service/inference.mjs', 'service/prompts.mjs',
                    'service/login-diagnostics.mjs', 'service/windows-network.mjs',
-                   'service/rubric-store.mjs', 'service/rubric-book.mjs'}
+                   'service/rubric-store.mjs', 'service/rubric-book.mjs',
+                   'service/study-data.mjs', 'service/study-store.mjs'}
         if label == 'Windows':
             allowed.update(['00-登录检查.txt', 'runtime/win-x64/node.exe', 'runtime/win-arm64/node.exe'])
         else:
@@ -90,10 +91,14 @@ def verify(label, path):
         assert z.read('01-试用说明.txt') == text_file('guide.txt')
         offline = z.read(OFFLINE)
         assert offline == (OUT / OFFLINE).read_bytes()
+        for removed in (b'id="rawControls"', b'id="cellSource"', b'id="rawZ"', b'id="decoder"', b'rawCanvas', b'decodeOriginal('):
+            assert removed not in offline, removed
+        for retained in (b'id="compareRaw"', b'id="rawView"', b'layerSection', b'id="layerConfidence"'):
+            assert retained in offline, retained
         assert offline.count(b"connect-src 'none'") == 1
         assert z.read('service/app.html') == offline.replace(b"connect-src 'none'", b"connect-src 'self'")
         assert b'validateRubricBook' in offline and b'/v1/rubrics' in z.read('service/server.mjs')
-        assert b'MGX Auto 0.8' in z.read('service/server.mjs')
+        assert b'MGX Auto 0.15.1' in z.read('service/server.mjs')
         verify_launcher(z, label)
         verify_runtime(z, source, label)
         print(f'{path.name}  {path.stat().st_size:,} bytes  OK', flush=True)

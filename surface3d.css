@@ -1,0 +1,65 @@
+#surface3D{width:min(1070px,96vw);max-height:96dvh;padding:21px 24px;overflow:auto}
+#surface3D .s3-header,#surface3D .s3-controls,#surface3D .s3-buttons,#surface3D .s3-angles,#surface3D label{display:flex;align-items:center;gap:12px}
+#surface3D .s3-header,#surface3D .s3-controls{justify-content:space-between;flex-wrap:wrap}
+#surface3D .s3-header h2{font-size:20px;margin:0 0 3px}
+#surface3D small{font-size:13px;line-height:1.55;color:#526d68}
+#surface3D button{font-size:14px;padding:9px 15px}
+#surface3D .s3-controls{margin:14px 0 10px}
+#surface3D .s3-buttons{gap:7px;flex-wrap:wrap}
+#surface3D .s3-buttons button{font-size:13px;color:#14574d;background:#edf5f2;padding:7px 16px;border:1px solid #dbeae6;border-radius:8px}
+#surface3D .s3-buttons button:hover{background:#dcf0e9}
+#surface3D label{flex:none;gap:6px;font-size:14px;white-space:nowrap;cursor:pointer}
+#surface3D .s3-buttons label{margin-right:10px}
+#surface3D i{display:inline-block;width:10px;height:10px;border-radius:50%;background:#21f7d7;border:1px solid #0bb59c}
+#surface3D input{accent-color:#087560;width:auto;padding:0;margin:0}
+#surface3D .s3-stage{position:relative;overflow:hidden;background:radial-gradient(ellipse at 50% 45%,#14363d,#06191d 85%);border-radius:12px}
+#sam3DCanvas{width:100%;height:clamp(300px,calc(93dvh - 247px),650px);display:block;touch-action:none;cursor:grab;outline:0}
+#sam3DCanvas:active{cursor:grabbing}
+#sam3DCanvas:focus-visible{outline:2px solid #22b3a0;outline-offset:-2px;border-radius:12px}
+#surface3D .s3-zoom,#surface3D .s3-note{position:absolute;top:14px;color:#efffff;display:flex;gap:3px;padding:5px;background:#041b21ce;border-radius:9px;font-size:13px}
+#surface3D .s3-zoom{right:14px}
+#surface3D .s3-note{left:14px;padding:8px 12px;pointer-events:none}
+#surface3D .s3-zoom button{min-width:28px;padding:3px 5px;background:transparent;color:inherit;font-size:14px;font-variant-numeric:tabular-nums;border-radius:6px}
+#surface3D .s3-zoom button:hover{background:#2b5152}
+#surface3D .s3-angles{gap:30px;margin:14px 0 9px}
+#surface3D .s3-angles label{flex:1;gap:9px}
+#surface3D .s3-angles output{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}
+#surface3D .s3-angles input{flex:1;min-width:0}
+#editor #view3D{color:#006858;border-color:#86c6b5}
+@media(max-width:700px){
+ #surface3D{padding:14px}
+ #surface3D .s3-header h2{font-size:17px}
+ #surface3D .s3-header small{font-size:12px}
+ #surface3D .s3-header{position:relative}
+ #surface3D #close3D{position:absolute;top:-3px;right:0;padding:6px 10px;font-size:13px}
+ #surface3D .s3-header h2{margin:0 80px 8px 0}
+ #surface3D .s3-buttons label{font-size:13px;margin-right:3px}
+ #surface3D .s3-angles{gap:5px;display:grid;grid-template-columns:1fr}
+ #sam3DCanvas{height:clamp(260px,47dvh,450px)}
+ #surface3D .s3-note{font-size:12px;left:8px}
+ #surface3D .s3-zoom{right:8px}
+}
+#surface3D #s3Layers,#sectionSwitch,#sectionEdit{display:flex;align-items:center;flex-wrap:wrap;color:#234e4a;gap:10px 20px;font-size:14px;background:#eef6f4;border-radius:10px;padding:9px 12px;margin:10px 0}
+#surface3D #s3Layers label,#sectionSwitch label,#sectionEdit label{display:flex;align-items:center;flex:none;gap:7px;white-space:nowrap;font-size:14px}
+#s3Layers select,#sectionMode{font-size:14px;width:auto;padding:5px 8px}
+#surface3D #cut3D,#sectionRadius{width:135px;accent-color:#087560}
+#surface3D i.inner{border-color:#4281d0;background:#76b9ff}
+#surface3D i.low{border-color:#c87d20;background:#ffab3d}
+#surface3D #hint3D{color:#175a52;display:inline}
+#surface3D:has(#s3Layers:not([hidden])) #sam3DCanvas{height:clamp(300px,calc(92dvh - 303px),650px)}
+#sectionLegend{display:flex;gap:15px;align-items:center;flex-wrap:wrap}
+#sectionLegend span:before{content:"";display:inline-block;width:17px;height:4px;border-radius:2px;border:1px solid #0da895;background:#31ffde;margin-right:5px;vertical-align:middle}
+#sectionLegend span:nth-child(2):before{background:#76b9ff;border-color:#4281d0}
+#sectionLegend span:nth-child(3):before{background:#ffab3d;border-color:#c87d20}
+#sectionLines{width:16px;height:16px;accent-color:#087560}
+#sectionEdit button{font-size:14px;padding:9px 12px}
+#sectionEdit #sectionClear{background:#deebe7;color:#115b4b;margin-left:auto}
+#sectionEdit #sectionClear:disabled{opacity:.5}
+#sectionRadiusValue,#sectionShift{min-width:55px;font-variant-numeric:tabular-nums}
+#surfaceCheck:has(#sectionEdit:not([hidden])) #heightProfile,#surfaceCheck:has(#sectionSwitch:not([hidden])):has(#sectionMode option[value="raw"]:checked) #sectionMap{cursor:crosshair}
+@media(max-width:740px){
+ #surfaceCheck{padding:14px}
+ #surfaceCheck .profileHead>input[type=range]{flex:1;min-width:100px}
+ #sectionEdit #sectionClear{margin-left:0}
+ #surface3D #s3Layers,#sectionSwitch,#sectionEdit{gap:7px 10px}
+}

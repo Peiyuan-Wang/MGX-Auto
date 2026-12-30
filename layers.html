@@ -1,0 +1,33 @@
+<dialog id="layerDialog" aria-labelledby="layerTitle">
+ <div class="layerTop">
+  <div><h2 id="layerTitle">双层对照</h2><small id="layerDepthNote"></small></div>
+  <div class="actions"><button class="text" id="layerFit">适应选区</button>
+   <label class="switch"><input id="previewConfidence" type="checkbox" checked>低置信区域</label>
+   <button class="text" id="layerClose">关闭</button></div>
+ </div>
+ <div id="dualViews">
+  <div><canvas id="l1Canvas" aria-label="L1 投影"></canvas><b>L1　表层</b></div>
+  <div><canvas id="l2Canvas" aria-label="L2 投影"></canvas><b>L2　内层</b></div>
+ </div>
+ <div class="layerLegend"><span>两图等比例 · 滚轮缩放，拖动平移，按住 H 隐藏标记</span><span><i></i>低置信，需核查　<i></i>无有效投影</span></div>
+ <div id="layerEdit">
+  <div class="bandInputs">
+   <label>中心深度 <output id="depthText"></output><input type="range" min="0.5" max="5" step="0.1" value="2.6" id="layerDepth"></label>
+   <label>投影厚度 <output id="widthText"></output><input type="range" min="0.3" max="3" step="0.1" value="1.4" id="layerWidth"></label>
+   <button class="text" id="resetBand">默认投影</button>
+  </div>
+  <div class="bandInputs">
+   <label>修正范围半径 <output id="radiusText"></output><input type="range" min="2" max="20" step="1" value="7" id="patchRadius"></label>
+   <label>向内为正 · Z 位移 <output id="deltaText"></output><input type="range" min="-4" max="4" step="0.1" value="0.5" id="patchDelta"></label>
+   <button class="text" id="patchMode" aria-pressed="false">局部修正</button>
+  </div>
+  <div class="layerTop">
+   <small id="patchHelp">开启局部修正后，点击右图调整界面。可在侧面剖面中直接指定高度。</small>
+   <div class="actions"><button class="text" id="patchUndo">撤回一点</button><button class="text" id="patchClear">清除修正</button></div>
+  </div>
+ </div>
+ <div class="layerTop layerBottom">
+  <div><b id="layerLive" role="status"></b><small id="layerDetail"></small></div>
+  <button id="layerApply">采用本期投影</button>
+ </div>
+</dialog>

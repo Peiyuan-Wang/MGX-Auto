@@ -1,0 +1,30 @@
+#rawQueue{color:#173a35;font-size:14px;padding:0;width:min(1250px,97vw);max-width:97vw;max-height:95dvh;overflow:auto;background:white;border-radius:16px}
+#rawQueue .stTop{padding:15px 24px}
+.rawBody{padding:16px 24px 20px}
+.rawBody b{font-size:16px}
+.rawHint{font-size:13px;color:#506e69;margin:3px 0 8px;line-height:1.65}
+#rawOptions{margin:8px 0}#rawSettings{margin:7px 0 14px}
+#rawQueue input:not([type=checkbox]),#rawQueue select{font-size:13px;padding:8px;border:1px solid #ccdcd7;border-radius:7px;background:white;color:#163934}
+#rawQueue input[type=checkbox]{accent-color:#007862;width:16px;height:16px;cursor:pointer}
+#rawRows input[data-name]{width:130px}#rawRows select{width:clamp(140px,15vw,195px)}
+#rawRows td{padding:9px 6px;max-width:215px;word-break:break-word;text-align:left;white-space:normal}
+#rawRows td:last-child{min-width:112px}
+#rawRows button{background:none;color:#066d61;padding:5px 6px;font-size:13px}
+#rawRows button:hover{background:#deeee9}
+#rawQueue .stTable th{text-align:left}
+#rawQueue .stScroll{border:1px solid #dfebe6;border-radius:10px;max-height:43vh;margin-bottom:12px}
+#rawQueue button{font-size:14px;padding:9px 13px;border-radius:9px}
+#rawQueue button:disabled{opacity:.5;cursor:default}
+#rawQueue .alt{background:#e6f2ef;color:#126258}
+#rawProgress{color:#007863}#rawMessage{white-space:pre-line;overflow-wrap:anywhere}
+#rawQueue .problem{color:#ac4519}
+.rawFooter{margin-top:14px;padding:14px 18px 8px;background:#f0f7f5;border-radius:12px}
+.rawFooter .stActions{margin:12px 0}
+#rawQueue input#rawNewName{width:150px}
+#rawQueue .rawReady{color:#007363}
+#rawOptions input{width:100px}
+@media(max-width:600px){.rawBody,#rawQueue .stTop{padding:12px}#rawQueue .stBrand{gap:8px}#rawTitle{font-size:16px;padding-left:8px}}
+#rawView{padding:0;width:min(96vw,2300px);max-width:96vw;max-height:95dvh}
+#rawView .stTop{position:sticky;top:0}#rawViewTitle{max-width:80%;overflow-wrap:anywhere}
+#rawQC{display:block;width:100%;min-width:1050px}
+#rawQueue .rawFooter label{flex:0 1 260px}#rawOptions label{flex:0 1 180px}

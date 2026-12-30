@@ -230,7 +230,7 @@ function segment(im,opt={}){
    chi+=1-a-b-c+a*c+b*c;faces+=a*c+b*c
   }
   if(chi!==1)continue
-  // Preserve the whole cell if its centre is inside the selected SAM.
+  // The centre is only a prefilter. checkedMesh tests every edge after smoothing.
   // Size alone cannot reject a cell. For unusual sizes or steep slopes
   // also require a bright ridge with darker pixels on both sides.
   const unusual=area<7||area>85||slope>2.6
@@ -269,6 +269,7 @@ function segment(im,opt={}){
  }
  const seg=packLabels(im,labels)
  for(const c of seg.cells)c.flags=cells[c.sourceId-1].flags
+ stats.tinyReviewed=reviewSmallCells(im,seg,cells)
  const retained=seg.cells.filter(c=>c.flags.length).length
  return {...seg,dropped,segStats:{...stats,retained,pending:dropped.length},rad:Math.sqrt(polyArea(poly)/Math.PI)*s}
 }
@@ -287,4 +288,29 @@ function skippedOutline(list,W){
   j=next.get(j)
  }while(j!==first)
  return xy.length===next.size?xy:null
+}
+
+// Recheck the lumen on the final lattice. This is an annotation pass only.
+// Keep the size reference from before refinement, then use the packed area.
+function reviewSmallCells(im,{labels,cells},initial){
+ const ranked=initial.map(c=>c.area).sort((a,b)=>a-b)
+ const tiny=Math.min(13,Math.max(7,ranked[ranked.length>>1]*.33))
+ const {dirs}=editLattice(im),{signal}=im
+ let count=0
+ for(const [i,c] of cells.entries()){
+  if(c.area>=tiny)continue
+  count++
+  const inner=[],rim=[]
+  for(const j of c.list){
+   let inside=true
+   for(const d of dirs)if(labels[j+d]!==i+1){
+    inside=false
+    rim.push(Math.max(signal[j],signal[j+d/2],signal[j+d]))
+   }
+   if(inside)inner.push(signal[j])
+  }
+  if(!inner.length||quant(rim,.5)-quant(inner,.5)<18)c.flags.push('小格胞腔不清')
+  if(!c.flags.includes('偏小'))c.flags.push('偏小')
+ }
+ return count
 }

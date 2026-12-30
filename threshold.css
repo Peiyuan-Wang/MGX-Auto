@@ -1,0 +1,32 @@
+#editor #surfaceThreshold{display:block;background:#ecf8f4;color:#00604c;border-color:#81bfae;margin-top:6px}
+#editor #thresholdInfo{font-size:12px;color:#285c52;line-height:1.55}
+#thresholdDialog{width:min(1190px,96vw);max-height:96dvh;padding:20px 24px;overflow:auto;font-size:14px}
+#thresholdDialog h2{margin:0;font-size:20px}
+.thresholdHead,.thresholdFoot,.thresholdBar{display:flex;align-items:center;gap:14px;justify-content:space-between;flex-wrap:wrap}
+#thresholdDialog button{font-size:14px;font-weight:600;line-height:1.45;padding:9px 15px;border-radius:9px}
+#thresholdDialog .ghost{border:1px solid #cddeda;background:white;color:#195648}
+#thresholdDialog .ghost:hover:enabled{background:#eff8f5}
+#thresholdDialog .thresholdHead button{padding:6px 11px;font-size:13px}
+.thresholdPair{display:grid;grid-template-columns:1fr 1fr;gap:4px;margin:14px 0 18px;border-radius:12px;overflow:hidden;background:#1a363b}
+.thresholdPair>div{position:relative;min-width:0;height:clamp(240px,calc(100dvh - 319px),590px);background:#061419}
+.thresholdPair canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.thresholdPair canvas:active{cursor:grabbing}
+.thresholdPair b{position:absolute;left:12px;top:12px;font-weight:550;font-size:13px;line-height:1.55;padding:5px 9px;background:#153b40ed;color:#fff;border-radius:6px;pointer-events:none}
+#thresholdAfterLabel{background:#00594eef;color:#edfff9}
+.thresholdBar{padding:12px 15px;background:#f0f6f4;border-radius:11px}
+.thresholdBar label{flex:none;color:#173e39;font-weight:650}
+#thresholdValue{color:#00674e;font-size:21px;font-weight:650;font-variant-numeric:tabular-nums}
+.thresholdRange{flex:1;min-width:175px}
+#thresholdSlider{display:block;width:100%;padding:0;cursor:ew-resize;margin:0;accent-color:#007659}
+.thresholdRange div{display:flex;justify-content:space-between;font-size:12px;line-height:1.4;color:#48645f;margin-top:2px}
+#thresholdStatus{color:#126b56;font-weight:550;font-size:14px;min-height:24px;margin:10px 0 8px}
+#thresholdStatus.error{color:#98421c}
+.thresholdFoot small{display:block;font-size:13px;color:#49635f;line-height:1.55}
+.thresholdFoot>div:first-child{flex:1;min-width:265px}
+@media(max-width:720px){
+ #thresholdDialog{padding:14px}.thresholdHead,.thresholdBar,.thresholdFoot{gap:7px}
+ .thresholdPair{margin:8px 0}.thresholdPair>div{height:clamp(177px,44vw,260px)}
+ .thresholdPair b{font-size:11px;top:4px;left:4px;padding:3px 5px}
+ #thresholdDialog button{padding:8px;font-size:13px}.thresholdRange{order:4;flex-basis:100%}
+ #thresholdDialog .actions{gap:6px}.thresholdFoot small{font-size:12px}
+}

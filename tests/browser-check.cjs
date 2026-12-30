@@ -43,7 +43,7 @@ const assert=require('node:assert/strict')
   await p.waitForFunction(()=>$('networkResult').textContent.includes('JWKS HTTP 403 HTML'))
   await p.click('#copyNetwork')
   const code=await p.evaluate(()=>window.sampleText)
-  assert.equal(code,'MGX Auto 0.8\n网络 SYSTEM AUTH_PROXY API_PROXY\n登录 〔TOKEN HTTP 429 JSON〕\n检测 〔OIDC HTTP 200〕\n检测 〔JWKS HTTP 403 HTML〕')
+  assert.equal(code,'MGX Auto 0.15.1\n网络 SYSTEM AUTH_PROXY API_PROXY\n登录 〔TOKEN HTTP 429 JSON〕\n检测 〔OIDC HTTP 200〕\n检测 〔JWKS HTTP 403 HTML〕')
   assert(!await p.evaluate(()=>document.body.innerText.includes('private-content')))
   assert.deepEqual(errors,[]);console.log('Browser diagnostic UI, consent, redaction and copy passed.')
  } finally {await browser?.close();server.closeAllConnections();server.close()}

@@ -132,7 +132,7 @@ function deform(p,b,report){
  }
  free(target,flow);return b
 }
-function track(early,late,report){
+function track(early,late,report,inspectPairs){
  let extent=1
  for(let r of early.concat(late))for(let [x,y] of r.path)extent=Math.max(extent,Math.abs(x),Math.abs(y))
  let norm=Math.max(1,extent/57)
@@ -157,9 +157,12 @@ function track(early,late,report){
  })
  let v=late.map(r=>r.overlap).sort((x,y)=>x-y)
  meta.poor=meta.score<.20||(v[(v.length-1)>>1]+v[v.length>>1])/2<.6
+ const reverse=meta.poor?[]:reversePairs(early,late,tab,m,n,width)
+ const conflicts=inspectPairs?.({late,meta,reverse})||[]
+ const blocked=new Set(conflicts.map(p=>p.late))
  const assigned=new Map()
  late.forEach((r,i)=>{
-  r.parent=!meta.poor&&r.overlap>=.60?r.best:null
+  r.parent=!blocked.has(r.id)&&!meta.poor&&r.overlap>=.60?r.best:null
   if(meta.poor)r.reasons.push('整体配准弱')
   if(r.overlap<.80)r.reasons.push('重叠偏低')
   if(!r.parent)return
@@ -173,5 +176,5 @@ function track(early,late,report){
   if(g.count>2)r.reasons.push('多于两个后代')
   if(growth<.8||growth>2.5)r.reasons.push('面积变化偏大')
  }
- return {early,late,meta,metrics:{},notes:[],counts:{},ref:{}}
+ return {early,late,meta,reverse,conflicts,metrics:{},notes:[],counts:{},ref:{}}
 }

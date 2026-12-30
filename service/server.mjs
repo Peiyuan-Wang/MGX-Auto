@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url'
 import { infer, listModels, providerName, requireInput, ServiceError, validateReview } from './inference.mjs'
 
 import { checkLoginNetwork } from './login-diagnostics.mjs'
+import { createStudyStore, STUDY_LIMIT } from './study-store.mjs'
 import { createRubricStore } from './rubric-store.mjs'
 
 const BIND = '127.0.0.1'
@@ -60,6 +61,7 @@ export function createServer(options={}) {
   const chat=()=>chatPromise??=options.chatgpt?Promise.resolve(options.chatgpt):import('./chatgpt.mjs').then(m=>m.createChatGPT({fetch:fetchImpl}))
   const jobs=new Map()
   const rubrics=createRubricStore(options.rubricDir)
+  const study=createStudyStore(options.studyDir)
 
   async function status(){
     let state
@@ -180,6 +182,15 @@ export function createServer(options={}) {
     }
     protect(req)
     const url=new URL(req.url,'http://'+req.headers.host),path=url.pathname
+    if(path==='/v1/study'){
+      if(method==='GET')return json(await study.read())
+      if(method==='POST')return json(await study.save(await readBody(req,STUDY_LIMIT,'实验记录过大，请先备份已有结果。')))
+      throw new ServiceError(405,'请使用 GET 读取实验数据或 POST 保存。')
+    }
+    if(path==='/v1/study/previous'){
+      if(method!=='GET')throw new ServiceError(405,'仅可读取上一版实验数据。')
+      return json(await study.read(true))
+    }
     if(path==='/v1/rubrics'){
       if(method==='GET')return json(rubrics.read())
       if(method==='POST')return json(rubrics.save(await readBody(req,96*1024,'规则文件过大，请缩减后再保存。')))
@@ -283,7 +294,7 @@ function openBrowser(url){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   let network={}
   if(process.platform==='win32'||process.argv.includes('--windows-network')){
-    console.log('MGX Auto 0.8  正在检查 Windows 网络设置…')
+    console.log('MGX Auto 0.15.1  正在检查 Windows 网络设置…')
     try {
       const {configureWindowsNetwork}=await import('./windows-network.mjs')
       const {fetchImpl,mode,networkCode,restore}=await configureWindowsNetwork()
@@ -301,7 +312,7 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   server.on('error',()=>{console.error('本机服务启动失败，请检查端口占用和权限。');process.exitCode=1})
   server.listen(0,BIND,()=>{
     const url='http://'+BIND+':'+server.address().port+'/'
-    console.log('MGX Auto 0.8  '+url+'\n分析期间请保留此窗口，按 Ctrl+C 停止本机服务。')
+    console.log('MGX Auto 0.15.1  '+url+'\n分析期间请保留此窗口，按 Ctrl+C 停止本机服务。')
     if(process.argv.includes('--open'))openBrowser(url)
   })
 }

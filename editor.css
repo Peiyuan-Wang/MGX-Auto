@@ -43,3 +43,32 @@ dialog{border:0;border-radius:18px;color:#1a3834;padding:28px;width:min(410px,90
 #editor #profileInfo,#editor #qualityInfo{font-size:12px}
 @media(max-width:740px){.profiles{display:flex;flex-direction:column}.profiles #sectionMap{width:min(64%,250px)}}
 #heightProfile{cursor:crosshair}
+.orientPanel{margin:10px 0;padding:9px 10px 5px;background:#f1f7f5;border-radius:9px;font-size:13px}
+.orientPanel label{color:#30534d;font-weight:600}
+#frameOrder{width:100%;padding:6px;font-size:13px;margin:3px 0 0;background:white;color:#153d3d}
+#orientationInfo{font-size:12px;margin:4px 0}
+#orientationWarn,#pairReview{color:#79430c;background:#fff3dd;padding:8px;border-radius:7px;font-size:12px;line-height:1.55;margin:8px 0}
+#pairReview small,#pairReview h3{color:#703c18}
+#editor #nextFlag{color:#a01c34;background:#fff2f4;border-color:#ffc9d0}
+#editor #view3D{color:#036853;border-color:#85c6b5}
+#showChecks{color:#a11b39}
+#editor aside{scrollbar-gutter:stable}
+#editor #inspectInferred,#cycleInferred{border:1px solid #ebc88f;color:#7a420b;background:#fff6e7}
+#editor #inspectInferred{margin-top:0}
+#surfaceCheck .profileHead{flex-wrap:wrap}
+#surfaceCheck #slopeAngle{min-width:100px}
+#editor #angleToggle{margin-left:auto;color:#006651;background:#e8f8f3;border-color:#9ed7c4;font-variant-numeric:tabular-nums}
+#editor #angleToggle.warn{color:#78410a;background:#fff3dd;border-color:#ebc88f}
+#angleToggle::after{content:' ▾'}
+#angleToggle[aria-expanded=true]::after{content:' ▴'}
+#anglePanel{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;padding:9px 13px;background:#f5faf8;border-top:1px solid #deebe7}
+#anglePanel label{flex:none;font-size:13px;font-weight:600}
+#angleSlider{flex:1 1 135px;max-width:320px;min-width:110px;padding:0;accent-color:#00765e;cursor:pointer}
+#angleValue{font-size:13px;font-variant-numeric:tabular-nums;min-width:62px}
+#editor #anglePanel button{font-size:13px;background:white;border-color:#bbd6cf;padding:5px 10px}
+#angleNote{font-size:12px}
+#angleNote.warn{color:#915000}
+#growthReview{border:1px solid #c6e6dc;background:#eff9f5;color:#165f55;padding:9px 10px;border-radius:9px;margin:9px 0}
+#growthReview .switch{margin:0 0 5px;font-weight:600;flex-wrap:nowrap;cursor:pointer;line-height:1.45}
+#growthLive{display:block;white-space:pre-line;font-size:13px;font-variant-numeric:tabular-nums}
+#growthReview small{margin:3px 0 0;line-height:1.45;font-size:12px}

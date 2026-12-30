@@ -187,11 +187,16 @@ const reviewEvidence=(()=>{
   const e=await request('evidence',{i})
   const b=boundsOf(poly)
   notes.push(tname(i)+'。XY '+n(s*1000)+' nm/像素，Z '+n(e.dz*1000)+' nm/层，共 '+e.L+' 层。文件原序中央从首、末两侧至初见信号中位数 '+e.first+'、'+e.last+' 层。当前'+(f.reverse?'倒序':'正序')+'，请检查表面侧，有疑问交给人核实。')
-  notes.push('SAM 为茎尖分生组织，按中心落在轮廓内保留整格。当前等效半径 '+n(Math.sqrt(polyArea(poly)/Math.PI)*s)+' µm。请注意邻近原基、过渡区和两期范围。自动去噪'+(e.enabled?'开':'关')+'，手绘修复 '+f.paint.length+' 笔。')
+  if(f.orientation)notes.push('首端/末端表面评分 '+n(f.orientation.topScore)+' / '+n(f.orientation.bottomScore)+'。'+(f.orientation.warning||''))
+  notes.push('SAM 为茎尖分生组织，只保留整条轮廓都在选区内的细胞。当前等效半径 '+n(Math.sqrt(polyArea(poly)/Math.PI)*s)+' µm。请注意邻近原基、过渡区和两期范围。自动去噪'+(e.enabled?'开':'关')+'，手绘修复 '+f.paint.length+' 笔。')
   notes.push(profileSummary(f))
+  if(f.surfaceInfo)notes.push('局部信噪比自适应，阈值倍数 '+f.thresholdScale+'。'+thresholdSummary(f.surfaceInfo)+'。覆盖率仅辅助定位缺信号区域。'+(f.surfaceInfo.warning||''))
+  const gaps=inferredFlags(f)
+  if(gaps?.some(Boolean))notes.push('橙色点附近直接谷底证据较少，边界主要由参考半径推算。当前最大连续缺乏可靠谷底的角度为 '+f.domeInfo.largestGapDeg+'°。')
   add('field',tname(i)+' 无标注主投影 2–4 µm',view(f,{},672))
   let v=view(f,{},640)
   line(v.a,poly,'#23ffe0',2,v.z)
+  if(gaps)for(let k=0;k<poly.length;k++)if(gaps[k])spot(v.a,poly[k],3/v.z,'#ffac3c','#623018')
   add('current','当前 SAM 边界（青）',v)
   const height=gray(W,H,e.height)
   v=view(f,{},480,height);line(v.a,poly,'#23ffe0',1.6,v.z)
@@ -386,7 +391,14 @@ const reviewEvidence=(()=>{
   const {early,kids}=current
   const shown=kids.slice(0,6)
   if(i&&cell&&!shown.includes(cell))shown[shown.length-1]=cell
-  const ids=[early?[early]:[],shown],extra=[[],[]]
+  const ids=[early?[early]:[],[...shown]],extra=[[],[]]
+  const mismatch=!scene.dirty&&!gap&&scene.conflicts?.find(r=>i?r.late===cell:r.a===cell||r.b===cell)
+  if(mismatch){
+   const {a,b,late,coverA,coverB,reason}=mismatch
+   for(const id of [a,b])if(!ids[0].includes(id))ids[0].push(id)
+   if(!ids[1].includes(late))ids[1].push(late)
+   notes.push('跨期核查中，0 h #'+a+'、#'+b+' 分别有 '+ratio(coverA)+'、'+ratio(coverB)+' 落入 24 h #'+late+'。'+reason+'。请对照两期原始投影。')
+  }
   if(!scene.dirty)for(const id of shown){
    const r=scene.links[id-1]
    if(!r)continue

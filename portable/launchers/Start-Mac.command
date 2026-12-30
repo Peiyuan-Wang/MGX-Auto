@@ -18,7 +18,7 @@ esac
 case "$("$uname_bin" -m)" in
   arm64|aarch64) arch=arm64 ;;
   x86_64|amd64) arch=x64 ;;
-  *) printf '%s\n' '免安装版支持 x64 和 ARM64。可用浏览器打开 MGX-Auto-0.8.html 离线分析。' >&2; exit 1 ;;
+  *) printf '%s\n' '免安装版支持 x64 和 ARM64。可用浏览器打开 MGX-Auto-0.15.1.html 离线分析。' >&2; exit 1 ;;
 esac
 program="$PWD/runtime/$os-$arch/node"
 if [ ! -x "$program" ] || [ ! -f "$PWD/service/server.mjs" ]; then

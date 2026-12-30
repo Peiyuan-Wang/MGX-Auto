@@ -1,4 +1,4 @@
-// No browser persistence of credentials, sample identifiers or review images.
+// Connection settings do not retain credentials, sample identifiers or review images.
 const connectedPage=location.protocol==='http:'&&location.hostname==='127.0.0.1'
 const authState={apiKey:false,chatgpt:{},model:''},modelNames={api:'',chatgpt:''}
 let provider='local',pollAuth=0
@@ -116,7 +116,7 @@ function safeNetworkReport(){
  const error=diagnosticTag(authState.chatgpt?.message)
  const route=authState.networkCode||''
  const safeRoute=/^(?:(?:SYSTEM|ENV) AUTH_(?:PROXY|DIRECT) API_(?:PROXY|DIRECT)|BLOCKED [A-Z_]{1,24})$/.test(route)?['网络 '+route]:[]
- return ['MGX Auto 0.8',...safeRoute,...(error?['登录 '+error]:[]),...networkCodes.map(s=>'检测 '+s)].join('\n')
+ return ['MGX Auto 0.15.1',...safeRoute,...(error?['登录 '+error]:[]),...networkCodes.map(s=>'检测 '+s)].join('\n')
 }
 function updateCopyButton(){
  $('copyNetwork').hidden=!networkCodes.length&&!diagnosticTag(authState.chatgpt?.message)&&!authState.networkCode?.startsWith('BLOCKED ')

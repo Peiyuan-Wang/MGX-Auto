@@ -41,12 +41,19 @@ function meshPatch(im,seg){
    if(start>end)return null
    id.fill(0,y*W+start,y*W+end+1)
   }
+  // Unlabelled L2 margins can contain true gaps. Cut them out rather
+  // than connecting an unsupported height to the bottom of the stack.
+  const inner=im.layer==='L2'
+  if(inner)for(let y=ymin;y<=ymax;y++)for(let k=y*W+xmin;k<=y*W+xmax;k++)
+   if(!im.quality[k])id[k]=-1
   // A two-neighbour corner can form a duplicate, reversed face in MGX.
-  for(let pass=0;pass<4;pass++){
+  for(let pass=0;pass<(inner?32:4);pass++){
    let removed=0
    for(let y=ymin;y<=ymax;y++)for(let x=xmin;x<=xmax;x++){
     const k=y*W+x
-    if(id[k]>=0&&degree[ring(x,y,k)]<3){id[k]=-1;removed++}
+    if(id[k]<0)continue
+    const a=ring(x,y,k),d=degree[a]
+    if(d<3||inner&&d<6&&degree[a&((a>>1)|((a&1)<<5))]!==d-1){id[k]=-1;removed++}
    }
    if(!removed)break
   }
@@ -63,7 +70,7 @@ function meshPatch(im,seg){
    if(d<3||pairs!==(d===6?6:d-1))return null
    id[k]=n++;edges+=d;faces+=pairs
   }
-  if(n-edges/2+faces/3!==1)return null
+  if(!inner&&n-edges/2+faces/3!==1)return null
   return {id,rings,n,edges,dirs,xmin,xmax,ymin,ymax}
  }
  const patch=build(true)||build(false)

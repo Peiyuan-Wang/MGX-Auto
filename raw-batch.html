@@ -1,0 +1,39 @@
+<dialog id="rawQueue" aria-labelledby="rawTitle">
+ <div class="stTop">
+  <div class="stBrand"><strong>MGX Auto</strong><h2 id="rawTitle">批量分析原图</h2></div>
+  <button id="rawClose" class="alt">返回实验组　×</button>
+ </div>
+ <div class="rawBody">
+  <div class="stHead">
+   <div><b>① 核对每对原图</b><div class="rawHint">例如 Col-0 0-1.tif 和 Col-0 24-1.tif。核对配对与方向，可手动更换文件。</div></div>
+   <div class="stActions">
+    <input type="file" id="rawFiles" multiple accept=".tif,.tiff,.czi" hidden>
+    <button id="rawPick">＋ 多选 TIFF / CZI</button><button class="alt" id="rawAdd">加一行</button><button class="alt" id="rawClear">清空队列</button>
+   </div>
+  </div>
+  <details id="rawSettings"><summary>批量图像设置 · 每份原图默认独立读取标定</summary><div class="stActions" id="rawOptions"></div></details>
+  <div class="stScroll"><table class="stTable">
+   <thead><tr><th><input id="rawAll" type="checkbox" aria-label="选择全部已完成的分析"></th><th>样本名称</th><th>0 h</th><th>24 h</th><th>当前状态</th><th>操作</th></tr></thead>
+   <tbody id="rawRows"></tbody>
+  </table></div>
+  <div class="stHead">
+   <div><b id="rawCount"></b><div id="rawProgress" aria-live="polite"></div></div>
+   <div class="stActions"><button class="alt" id="rawStop" hidden>停止队列</button><button class="alt" id="rawOutputs">自定义输出</button><button id="rawRun">开始批量分析</button></div>
+  </div>
+  <div id="rawMessage" role="status"></div>
+  <div class="rawFooter">
+   <b>② 复核与保存</b>
+   <div class="rawHint">默认按当前所有有效亲子关联预计算 RGR，包括待核查的关联。未关联、已解除和边缘排除的细胞不计入。点「复核」可修正，队列会同步最新导出及其纳入方式。</div>
+   <div class="stActions">
+    <button class="alt" id="rawZip">下载所选 ZIP</button><label>目标组 <select id="rawGroup"></select></label>
+    <input type="text" maxlength="60" id="rawNewName" aria-label="新实验组名称" placeholder="输入新组名">
+    <button id="rawSave">保存所选到实验组</button>
+   </div>
+   <div class="rawHint">保存即接受当前关联并将 RGR 纳入统计。自动候选会保留来源标记。已有样本请在单样本结果页确认更新。队列仅在本页有效，请在关闭或刷新前保存并下载 ZIP。</div>
+  </div>
+ </div>
+</dialog>
+<dialog id="rawView" aria-labelledby="rawViewTitle">
+ <div class="stTop"><b id="rawViewTitle"></b><button id="rawViewClose">返回队列　×</button></div>
+ <img id="rawQC" alt="0 h 和 24 h 分割预览，晚期编号后为母格编号">
+</dialog>

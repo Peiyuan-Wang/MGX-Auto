@@ -1,4 +1,4 @@
-"""Build the two MGX Auto 0.8 portable archives using verified local release runtimes."""
+"""Build the two MGX Auto 0.15.1 portable archives using verified local release runtimes."""
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import file_digest, sha256
 import json
@@ -20,11 +20,11 @@ RUNTIME_SOURCES = {
     'Mac': ('MGX-Auto-0.8-Mac-免安装版.zip',
             '755d028b5c0194a1bf7155241e77ccce6d2867a5684d8d72f6aa3e58da8908d3'),
 }
-NAME = 'MGX-Auto-0.8'
+NAME = 'MGX-Auto-0.15.1'
 OFFLINE = NAME + '.html'
 CHECKSUMS = NAME + '-免安装版-SHA256.txt'
 MODULES = ('chatgpt', 'inference', 'login-diagnostics', 'server', 'windows-network',
-           'rubric-store', 'rubric-book', 'prompts')
+           'rubric-store', 'rubric-book', 'prompts', 'study-data', 'study-store')
 LAUNCH = {'Windows': 'Start-Windows.cmd', 'Mac': 'Start-Mac.command'}
 PLATFORM = {'Windows': 'win', 'Mac': 'darwin'}
 NODE = os.environ.get('NODE') or 'node'
@@ -77,8 +77,8 @@ def assets():
     page = files[OFFLINE]
     if (page.count(b"connect-src 'none'") != 1
             or page.replace(b"connect-src 'none'", b"connect-src 'self'") != files['service/app.html']
-            or b'0.8' not in page.partition(b'<script>')[0] or b'rubric' not in page.lower()):
-        raise ValueError('Regenerate the 0.8 HTML pages before packaging')
+            or b'0.15.1' not in page.partition(b'<script>')[0] or b'rubric' not in page.lower()):
+        raise ValueError('Regenerate the 0.15.1 HTML pages before packaging')
     for name, data in files.items():
         check_content(name, data)
     return files
@@ -133,7 +133,7 @@ def package(label, folder, common):
 def main():
     OUT.mkdir(exist_ok=True)
     common = assets()
-    with TemporaryDirectory(prefix='mgx-v08-', dir=OUT) as tmp:
+    with TemporaryDirectory(prefix='mgx-v010-', dir=OUT) as tmp:
         folder = Path(tmp)
         with ThreadPoolExecutor(max_workers=2) as pool:
             packages = list(pool.map(lambda label: package(label, folder, common), LAUNCH))

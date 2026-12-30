@@ -16,12 +16,13 @@ const tools={
 }
 let frames=[],phase='sam',active=0,tool='shape',worker,urls=[],job=null,gesture=null,mergePick=null,hideLines=false,space=false
 let scene=null,configuration='',hist=[],future=[],samHist=[],samFuture=[],chosen={},pending=null,hover=null,focus=-1,slowTimer
-const tname=i=>i?'24 h':'0 h'
+const tname=i=>i?'24 h':frames.length===1?'单期':'0 h'
 function tell(text='',error=false){
- if($('editor').hidden){$('err').textContent=text;return}
+ if($('editor').hidden){$($('result').hidden?'err':'warn').textContent=text;return}
  $('message').textContent=text;$('message').style.color=error?'#aa441a':'#08735f'
 }
 function dispose(){
+ layerUI.clear()
  worker?.terminate();worker=null;for(let u of urls)URL.revokeObjectURL(u);urls=[]
 }
 function finish(){
@@ -41,7 +42,7 @@ function request(cmd,args={}){
   }
  }
  $('status').textContent='正在处理…';$('cancel').hidden=cmd!=='prepare'
- if($('review').open||cmd==='previews'||cmd==='evidence'){}
+ if(cmd.startsWith('threshold')||cmd.startsWith('layer')&&cmd!=='layerBuild'||$('review').open||cmd==='previews'||cmd==='evidence'){}
  else if(cmd==='edit')slowTimer=setTimeout(()=>{if(job)$('wait').showModal()},450)
  else $('wait').showModal()
  return new Promise((resolve,reject)=>{job={resolve,reject};worker.postMessage({cmd,...args})})
@@ -52,6 +53,26 @@ async function attempt(fn){
  if(job)return
  try{await fn()}catch(e){tell(e.message||'无法完成当前操作。',true);if(e.message?.includes('标定'))$('settings').open=true}
 }
+let analysisMode='pair',customName=false
+const sampleTitle=()=>$('sampleName').value.trim()||files[0]?.name.replace(/\.[^.]+$/,'').slice(0,60)||'样本'
+const safeTitle=()=>sampleTitle().replace(/[\\/:*?"<>|\x00-\x1f]/g,'_')
+$('sampleName').oninput=()=>{customName=!!$('sampleName').value.trim()}
+function pickerState(){
+ const pair=analysisMode==='pair'
+ $('run').disabled=!files[0]||pair&&!files[1]
+ $('reset').hidden=!files.some(Boolean)
+ $('lateDrop').hidden=!pair
+ $('firstTitle').textContent=pair?'0 h　初始图像':'样本原图'
+ $('pairMode').setAttribute('aria-pressed',String(pair))
+ $('singleMode').setAttribute('aria-pressed',String(!pair))
+ $('modeHint').textContent=pair?'比较同一样本的 0 h 和 24 h 图像，检查细胞分割与亲子关联，计算分裂与生长。':'选择一份原图，确认 SAM 选区和细胞分割，测量选区、穹顶和细胞面积。'
+ outputOptions.summary()
+}
+function setAnalysisMode(mode){
+ analysisMode=mode;pickerState()
+}
+$('pairMode').onclick=()=>setAnalysisMode('pair')
+$('singleMode').onclick=()=>setAnalysisMode('single')
 function load(i,file){
  if(job)return
  tell()
@@ -59,7 +80,10 @@ function load(i,file){
  files[i]=file
  $('n'+i).textContent=file?.name||'＋ 选择文件或拖到这里'
  $('s'+i).textContent=file?(file.size/1048576).toFixed(1)+' MB　·　点击更换':i?'计算亲子关系和不对称性时需要':'CZI / 多页 TIFF'
- $('run').disabled=!files[0];$('reset').hidden=!files.some(Boolean)
+ if(!i&&(!customName||!file)){
+  customName=false;$('sampleName').value=file?.name.replace(/\.[^.]+$/,'').slice(0,60)||''
+ }
+ pickerState()
 }
 for(let i of [0,1]){
  let el=$('f'+i),box=el.parentElement
@@ -74,12 +98,15 @@ $('run').onclick=()=>attempt(async()=>{
  for(let id of ['xy','z','radius']){if(!$(id).checkValidity()){$('settings').open=true;$(id).reportValidity();return}opt[id]=Number($(id).value)}
  tell();dispose()
  if(typeof OffscreenCanvas==='undefined'||typeof CompressionStream==='undefined')throw Error('请用新版本桌面 Chrome 或 Edge 打开网页。')
- const result=await request('prepare',{files:files.filter(Boolean),opt})
- frames=result.frames.map((f,i)=>({...f,i,proposal:f.poly,localNoise:null,denoise:true,paint:[],applied:'[true,[]]',z:1}))
+ const result=await request('prepare',{files:analysisMode==='pair'?files:[files[0]],opt,candidate:rawBatch.candidate()})
+ frames=result.frames.map((f,i)=>({...f,i,proposal:f.poly,localNoise:null,denoise:true,paint:[],appliedOrder:f.order,appliedThreshold:f.thresholdScale,z:1}))
+ for(const f of frames)f.applied=noiseKey(f)
  scene=null;configuration='';hist=[];future=[];samHist=[];samFuture=[];active=0;focus=-1
+ $('acceptLinks').checked=true
  freshReviews();mount();showStage('sam');tell('拖动白点调整边界，或直接确认。需要去噪时先涂抹，再更新投影。')
 })
 function mount(){
+ mountAlignment()
  $('panes').replaceChildren()
  for(const f of frames){
   const pane=document.createElement('div')
@@ -97,13 +124,15 @@ function mount(){
  }
 }
 function setFocus(i){focus=i;for(let f of frames){f.pane.hidden=i>=0&&f.i!==i;f.toggle.textContent=i===f.i?'双图':'单图'}sync();requestAnimationFrame(redraw)}
-function showStage(stage,fit=true){
- if(phase!==stage)invalidateReviews()
+function showStage(stage,fit=true,switching=false){
+ if(!switching&&phase!==stage)invalidateReviews()
  phase=stage;chosen={};pending=null;gesture=null;mergePick=null;hover=null
  $('editor').hidden=false;$('home').hidden=true
  const sam=stage==='sam',pair=frames.length===2
- $('samTools').hidden=!sam;$('cellTools').hidden=sam;$('showIDs').hidden=$('showSam').hidden=$('showGaps').hidden=sam
- $('samOutline').checked=true;showRaw=false;checkCursor={}
+ document.querySelector('[data-tool="inspect"]').textContent=pair?'查看关联':'查看细胞'
+ tools.inspect=pair?'点细胞查看面积与亲子关系。橙色是双后代候选，紫红表示晚期需复核。':'点选细胞查看面积。按住 H 暂时隐藏轮廓。'
+ $('samTools').hidden=!sam;$('cellTools').hidden=sam;$('showIDs').hidden=$('showSam').hidden=$('showGaps').hidden=$('showChecks').hidden=sam
+ $('uncertain').checked=$('samOutline').checked=true;showRaw=false;checkCursor={}
  $('lineage').hidden=!pair;$('cellTitle').textContent=pair?'确认分割与分裂':'确认细胞分割'
  $('steps').textContent=sam?'01　SAM 选区　 /　02　细胞复核':'01　选区已确认　 /　02　细胞复核'
  $('back').textContent=sam?'换原图':'返回选区'
@@ -111,16 +140,18 @@ function showStage(stage,fit=true){
  setFocus(-1);mode(sam?'shape':'inspect')
  if(fit)for(let f of frames)fitView(f,false)
  tell('');sync();redraw();window.scrollTo(0,0)
- if(canSend())queueMicrotask(openReview)
+ if(!switching&&canSend()&&!(sam&&layerUI.isInner()))queueMicrotask(openReview)
 }
 function resetHome(){
+ outputOptions.reset(analysisMode)
+ studyUI.setResult(null)
  freshReviews()
  dispose();$('protocol').value='';scene=null;frames=[];hist=[];future=[];samHist=[];samFuture=[];$('panes').replaceChildren()
  $('editor').hidden=true;$('home').hidden=false;$('pick').hidden=false;$('result').hidden=true;$('reset').click()
 }
-$('fresh').onclick=resetHome;$('resume').onclick=()=>showStage('cells',false)
+$('fresh').onclick=()=>{if(layerUI.canLeave())resetHome()};$('resume').onclick=()=>showStage('cells',false)
 $('back').onclick=()=>{
- if(phase==='sam'){if(confirm('更换原图会清除当前复核进度，继续吗？'))resetHome()}
+ if(phase==='sam'){if(layerUI.canLeave(true))resetHome()}
  else showStage('sam')
 }
 function mode(name){
@@ -131,7 +162,7 @@ function mode(name){
  sync();redraw()
 }
 document.querySelectorAll('[data-tool]').forEach(el=>el.onclick=()=>mode(el.dataset.tool))
-function noiseKey(f){return JSON.stringify(f.localNoise?[f.denoise,f.paint,f.localNoise]:[f.denoise,f.paint])}
+function noiseKey(f){if(f.layer==='L2')return JSON.stringify(f.l2Settings);return JSON.stringify([f.order,f.thresholdScale??1,f.denoise,f.paint,f.localNoise])}
 function configKey(){return JSON.stringify(frames.map(f=>[f.poly,f.applied]))}
 function noiseMask(f){
  let c=document.createElement('canvas');c.width=f.W;c.height=f.H
@@ -142,21 +173,30 @@ function noiseMask(f){
  return mask
 }
 async function applyNoise(f){
- if(f.applied===noiseKey(f))return
- let res=await request('reproject',{i:f.i,erase:f.paint.length?noiseMask(f):null,denoise:f.denoise,localNoise:f.localNoise,poly:f.poly})
- invalidateReviews()
+ if(f.layer==='L2'||f.applied===noiseKey(f))return
+ const newDirection=f.appliedOrder!==f.order||f.appliedThreshold!==f.thresholdScale
+ let res=await request('reproject',{i:f.i,order:f.order,thresholdScale:f.thresholdScale,newDirection,erase:f.paint.length?noiseMask(f):null,denoise:f.denoise,localNoise:f.localNoise,poly:f.poly})
+ installProjection(f,res)
+ sync();redraw();tell(tname(f.i)+' 投影已更新。勾选「显示修复区域」可以查看处理位置。')
+}
+function installProjection(f,res){
+ invalidateReviews();layerUI.detach()
+ f.thresholdScale=f.appliedThreshold=res.thresholdScale
+ f.surfaceInfo=res.surfaceInfo
+ f.orientation=res.orientation;f.reverse=res.reverse;f.appliedOrder=f.order
+ if(res.originalSignal){f.originalSignal=res.originalSignal;f.originalImage=null}
  f.ht=res.ht;f.domeInfo=res.domeInfo;f.proposal=res.poly
  f.signal=res.signal;f.removed=res.removed;f.applied=noiseKey(f)
- imageLayer(f);sync();redraw();tell(tname(f.i)+' 投影已更新。勾选「显示修复区域」可以查看处理位置。')
+ imageLayer(f)
 }
 $('project').onclick=()=>attempt(()=>applyNoise(frames[active]))
-function samState(f){return {i:f.i,poly:f.poly,denoise:f.denoise,paint:f.paint,localNoise:f.localNoise,polyLocked:f.polyLocked,noiseLocked:f.noiseLocked}}
+function samState(f){return {i:f.i,poly:f.poly,order:f.order,thresholdScale:f.thresholdScale,denoise:f.denoise,paint:f.paint,localNoise:f.localNoise,polyLocked:f.polyLocked,noiseLocked:f.noiseLocked}}
 function recordSAM(f,change,before=samState(f),assisted=false){
  if(!assisted){
   if(change.poly)change.polyLocked=change.poly!==f.proposal
   if('denoise' in change)change.noiseLocked=true
  }
- invalidateReviews(assisted?'':tname(f.i)+(change.poly?' 人工调整 SAM':' 人工调整去噪'))
+ invalidateReviews(assisted?'':tname(f.i)+('thresholdScale' in change?' 调整局部阈值至 '+change.thresholdScale+'×':change.poly?' 人工调整 SAM':' 人工调整去噪'))
  samHist.push(before);if(samHist.length>60)samHist.shift()
  samFuture=[];Object.assign(f,change);sync();redraw()
 }
@@ -183,6 +223,7 @@ function undo(forward){
  if(sam){
   const f=frames[old.i];b.push(samState(f));active=f.i;Object.assign(f,old)
   if(focus>=0)setFocus(active)
+  if(f.appliedOrder!==f.order||f.appliedThreshold!==f.thresholdScale)attempt(async()=>{await applyNoise(f);fitView(f,false);redraw()})
  }else{
   const keep=scene.cells===old.cells&&chosen.late
   b.push(scene);scene=old;chosen={};pending=null
@@ -197,31 +238,53 @@ async function analyze(retrack=false){
  if(!retrack){
   if(scene&&(configuration!==configKey()||frames.some(f=>f.applied!==noiseKey(f)))&&!confirm('选区或投影已变。重新分割会替换上一轮分割和亲子修改，继续吗？'))return
   for(let f of frames)await applyNoise(f)
+  if(layerUI.isInner()&&!layerUI.checkCoverage())return
+  if(orientationWarnings().length&&!confirm(orientationWarnings().join('\n')+'\n请核对表面方向与选区。仍按当前投影继续分割吗？'))return
   if(scene&&configuration===configKey()){showStage('cells');return}
  }
- const result=await request('segment',{frames:frames.map(f=>({poly:f.poly,labels:retrack?scene.cells[f.i].labels:null}))})
+ const result=await request('segment',{layer:layerUI.name(),frames:frames.map(f=>({poly:f.poly,labels:retrack?scene.cells[f.i].labels:null}))})
  const next={...result,dirty:false,overrides:retrack?scene.overrides:{},edits:retrack?scene.edits:[0,0],agentLinks:retrack?scene.agentLinks:{},locked:retrack?scene.locked:[[],[]],protectedGaps:retrack?scene.protectedGaps:[[],[]]}
  if(reviewLog.length)auditNote(retrack?'更新追踪':'确认 SAM 并分割',null,result.cells.map((v,i)=>tname(i)+' '+v.cells.length+' 格').join(' / '))
  if(retrack)next.cells.forEach((g,i)=>carryChecks(scene.cells[i],g,i))
  if(retrack)record(next)
  else {scene=next;configuration=configKey();hist=[];future=[]}
  showStage('cells',!retrack)
- tell(scene.meta.poor?'整体配准较弱。请核查原图，必要时逐个指定亲子关联。':frames.length===2?'点击任一细胞查看对应关系。改分割后可统一更新追踪。':'点选细胞查看面积，或用左侧工具修正分割。',!!scene.meta.poor)
+ tell(scene.meta.poor?'整体配准较弱。请核查原图，必要时逐个指定亲子关联。':frames.length===2?'核对自动关联，改错或解除后即可导出。改动分割后请更新追踪。':'点选细胞查看面积，或用左侧工具修正分割。',!!scene.meta.poor)
 }
 $('track').onclick=()=>attempt(()=>analyze(true))
+// Single and queued runs use the same mesh audit, link state and export schema.
+function exportPayload(views,state,reviewLog=[],protocol=''){
+ const {cells,links,meta,conflicts,overrides,agentLinks,edits}=state
+ return {layer:views[0].layer||'L1',frames:views.map((f,i)=>({poly:f.poly,customOutline:!hasAutoOutline(f),inferred:inferredFlags(f),
+  labels:cells[i].labels,...auditCells(cells[i]),eraseCount:f.paint.length,localNoise:f.localNoise,edits:edits[i]})),
+  conflicts,links,meta,overrides,agentLinks,reviewLog,protocol}
+}
 $('next').onclick=()=>attempt(async()=>{
  if(drafts().length&&!confirm('有未应用的 Agent 草稿。本次继续将按编辑器中当前结果计算，不包含这些草稿。继续吗？'))return
  if(phase==='sam')return analyze()
  if(scene.dirty)return analyze(true)
- const result=await request('save',{frames:frames.map((f,i)=>({poly:f.poly,labels:scene.cells[i].labels,...auditCells(scene.cells[i]),eraseCount:f.paint.length,localNoise:f.localNoise,edits:scene.edits[i]})),links:scene.links,meta:scene.meta,overrides:scene.overrides,agentLinks:scene.agentLinks,reviewLog,protocol:$('protocol').value.trim()})
+ const result=await request('save',{...exportPayload(frames,scene,reviewLog,$('protocol').value.trim()),growthMode:growthMode(),sampleName:sampleTitle(),outputs:await outputOptions.files(analysisMode)})
  for(const url of urls)URL.revokeObjectURL(url)
  urls=[URL.createObjectURL(result.archive),URL.createObjectURL(result.preview)]
- $('download').href=urls[0];$('download').download=files[0].name.replace(/\.[^.]+$/,'')+'-MGX-Auto-0.8.zip'
+ $('download').href=urls[0];$('download').download=safeTitle()+(layerUI.isInner()?'-L2':'')+'-MGX-Auto-0.15.1.zip'
  $('preview').src=$('full').href=urls[1]
- $('stats').textContent='0 h 共 '+result.early+' 个细胞'+(result.late?'，24 h 共 '+result.late+' 个。已关联 '+result.linked+' 个晚期细胞，双后代候选 '+result.div+' 组。':'。已生成网格、面积表和投影图。')
- $('warn').textContent=scene.meta.poor?'整体配准较弱，请核查手动关联。':result.late?'有 '+result.flagged+' 个晚期细胞需核查，详见 Excel 的 parents 工作表。':''
+ $('resultTitle').textContent=sampleTitle()+' · '+layerUI.name()+' 分析完成'
+ layerUI.result(result.study)
+ $('pairLegend').hidden=!result.late
+ $('samSummary').innerHTML=samTable(result.study.sam)
+ $('stats').textContent=(result.late?'0 h 共 ':'共 ')+result.early+' 个细胞'+(result.late?'，24 h 共 '+result.late+' 个（纳入 '+result.included+' 个）。已关联 '+result.linked+' 个晚期细胞，双后代候选 '+result.div+' 组。':'。')
+ $('stats').textContent+=' 平均细胞面积 '+result.means.map((v,i)=>(result.late?tname(i)+' ':'')+v.toFixed(2)+' µm²').join('，')+'。'+(result.rate!=null?'细胞分裂比例 '+(result.rate*100).toFixed(2)+'%（asy / parents）。':'')
+ if(result.late){
+  const {growth,meanRgr,edges}=result.study
+  if(edges.length)$('stats').textContent+=' 外圈疑似漏选姐妹细胞 '+edges.length+' 格已排除。'
+  $('stats').textContent+=growth.length?' 生长速率 '+(meanRgr*100).toFixed(4)+' %/h（'+growth.length+' 个母细胞，'+(result.study.growthMode==='all'?'全部保留关联':'仅逐组确认')+'）。':result.linked?' 逐组确认模式下没有完整确认的关联。可返回复核，勾选「导出时确认全部当前关联」。':' 暂无可计入的对应关系，请核对配准、手动指定母细胞或检查边缘排除记录。'
+ }
+ $('warn').textContent=scene.meta.poor?'整体配准较弱，请核查手动关联。':result.late?'有 '+result.flagged+' 个晚期细胞需核查。':''
+ $('warn').textContent+=' 分割待查 '+scene.cells.reduce((n,g)=>n+g.cells.filter(c=>c.flags.length).length,0)+' 格。'
  $('editor').hidden=true;$('home').hidden=false;$('result').hidden=false;$('pick').hidden=true
  $('download').click();window.scrollTo(0,0)
+ studyUI.setResult(result.study||null)
+ rawBatch.record(result)
 })
 function parentOf(id){return Object.hasOwn(scene.overrides,id)?scene.overrides[id]:Object.hasOwn(scene.agentLinks,id)?scene.agentLinks[id]:scene.links[id-1]?.parent}
 function familyMap(){
@@ -265,34 +328,66 @@ function changeLinks(values){
  record({...scene,agentLinks,overrides:{...scene.overrides,...values}})
  mode('inspect')
  if(chosen.late)selectCell(1,chosen.late)
- tell('已记录人工关联。导出时按当前关系计算后代数和不对称性。')
+ tell('关联已更新　'+$('growthLive').textContent.replace('\n',' · ')+'。可撤销。')
 }
 $('approve').onclick=()=>changeLinks(Object.fromEntries((familyMap().get(chosen.early)||[]).map(id=>[id,chosen.early])))
 $('unlink').onclick=()=>changeLinks({[chosen.late]:null})
 $('assign').onclick=()=>{setFocus(-1);mode('assign')}
+function growthMode(){return $('acceptLinks').checked?'all':'manual'}
+$('acceptLinks').onchange=()=>sync()
+// Reuse the final summary on small, detached rows. Keep scene.links, manual
+// overrides and the Agent audit trail untouched even when switching modes.
+function previewGrowth(){
+ const panel=$('growthReview')
+ panel.hidden=frames.length!==2
+ if(panel.hidden)return
+ const live=$('growthLive'),hint=$('growthHint')
+ if(scene.dirty){
+  live.textContent='等待更新追踪'
+  hint.textContent='分割已更改，更新追踪后再计算。'
+  return
+ }
+ const data={growthMode:growthMode(),rim:new Set(scene.rim),
+  early:scene.cells[0].cells.map(({id,area})=>({id,area})),
+  late:scene.cells[1].cells.map(({id,area})=>({id,area,parent:parentOf(id),manual:Object.hasOwn(scene.overrides,id),reasons:[]}))}
+ summarize(data)
+ const n=data.growth.length
+ live.textContent=n?'RGR '+(data.meanRgr*100).toFixed(4)+' %/h\n'+n+' 个母细胞':'RGR 暂无有效关联'
+ hint.textContent=!data.linked?'请检查配准或手动指定母细胞。':data.growthMode==='all'?
+  '修正或解除错配即可。其余关联均计入，含保留的待查项。':'仅计所有后代都逐一确认或指定的母细胞。'
+ if(data.excluded.length)hint.textContent+=' 外圈排除 '+data.excluded.length+' 格。'
+}
 function sync(){
  if(!frames.length)return
  const sam=phase==='sam',f=frames[active]
+ layerUI.sync(f,sam)
+ $('angleToggle').hidden=frames.length!==2||focus===1
+ $('anglePanel').hidden=$('angleToggle').hidden||$('angleToggle').getAttribute('aria-expanded')!=='true'
  $('undo').disabled=!(sam?samHist:hist).length;$('redo').disabled=!(sam?samFuture:future).length
  for(const g of frames){
   g.pane.classList.toggle('active',g.i===active)
-  g.head.textContent=tname(g.i)+'　'+(sam?'选区等效半径 '+(Math.sqrt(polyArea(g.poly)/Math.PI)*g.s).toFixed(1)+' µm':scene.cells[g.i].cells.length+' 个细胞')
+  g.head.textContent=(g.layer==='L2'?'L2 · ':'')+(frames.length===1?'单期':tname(g.i))+'　'+(sam?'选区等效半径 '+(Math.sqrt(polyArea(g.poly)/Math.PI)*g.s).toFixed(1)+' µm':scene.cells[g.i].cells.length+' 个细胞')
  }
  $('next').textContent=sam?'确认选区，开始分割':scene.dirty?'更新追踪，继续复核':'确认并下载结果'
  if(sam){
-  $('profileInfo').textContent=profileSummary(f)
+  syncOrientation(f)
+  syncThreshold(f)
+  $('profileInfo').textContent=f.layer==='L2'?'选区从 L1 复制，可单独修改。侧面视图中可调整界面。':profileSummary(f)
+  const inferred=inferredFlags(f).filter(Boolean).length
+  $('inspectInferred').hidden=!inferred
+  $('inspectInferred').textContent='核对 '+inferred+' 个橙色推算点'
   $('which').textContent=tname(active);$('denoise').checked=f.denoise
   $('project').disabled=noiseKey(f)===f.applied;$('clearBrush').disabled=!f.paint.length
   $('resetPatch').hidden=!f.localNoise
   $('noiseInfo').textContent=(f.localNoise?'已调整 1 处局部去噪　':'')+f.paint.length+' 笔涂抹　'+($('project').disabled?'已应用':'未更新，确认时会应用')
-  $('key').textContent='青色  SAM 边界　粉色  手动涂抹　黄色  自动修复'
+  $('key').textContent=layerUI.isInner()?'青色 SAM 边界　橙色 界面待查　紫色 无有效投影':'青色 SAM 边界　橙点 待核对　粉色 涂抹　黄色 修复'
   return
  }
  const pair=frames.length===2
- syncChecks(scene.cells[active])
+ previewGrowth();syncChecks(scene.cells[active]);syncPairReview()
  $('numbers').textContent=scene.cells.map((g,i)=>tname(i)+' 已修改 '+scene.edits[i]+' 次').join(' · ')
- $('key').textContent=scene.dirty?'分割已修改　黄色为最近改动':pair?'橙色  双后代　紫红  需复核　黄色  当前选择':'青色  细胞边界　黄色  当前选择'
- $('key').textContent='白虚线  SAM　'+$('key').textContent
+ $('key').textContent=scene.dirty?'分割已修改　黄色为最近改动':pair?'橙色  双后代　紫红  关联待查　黄色  当前选择':'青色  细胞边界　黄色  当前选择'
+ $('key').textContent='白虚线 SAM　红色 ! 分割待查　'+$('key').textContent
  if(!pair)return
  const map=familyMap(),n=[...map.values()].filter(a=>a.length===2).length
  $('groups').textContent=scene.dirty?'待更新':n+' 组'
@@ -343,7 +438,7 @@ function imageLayer(f){
  m.getContext('2d').putImageData(pix,0,0);f.noise=m
 }
 function fitView(f,full){
- const box=full?{cx:f.W/2,cy:f.H/2,w:f.W,h:f.H}:boundsOf(f.poly)
+ const box=rotatedBounds(f,full)
  f.cx=box.cx;f.cy=box.cy;f.z=Math.max(.05,Math.min(f.canvas.clientWidth/box.w,f.canvas.clientHeight/box.h)*(full?.97:phase==='sam'?.77:.83))
 }
 function zoom(f,scale,pt=[f.cx,f.cy]){
@@ -369,8 +464,10 @@ function draw(f){
  if(c.width!==Math.round(w*d)||c.height!==Math.round(h*d)){c.width=Math.round(w*d);c.height=Math.round(h*d)}
  const a=c.getContext('2d')
  a.setTransform(1,0,0,1,0,0);a.clearRect(0,0,c.width,c.height)
- a.setTransform(z*d,0,0,z*d,(w/2-f.cx*z)*d,(h/2-f.cy*z)*d)
+ a.setTransform(z*d,0,0,z*d,w*d/2,h*d/2)
+ a.rotate(f.viewAngle||0);a.translate(-f.cx,-f.cy)
  a.filter='contrast('+$('contrast').value+'%)';a.drawImage(showRaw&&phase==='sam'&&f.originalImage?f.originalImage:f.img,-.5,-.5);a.filter='none'
+ if(f.layer==='L2'&&!hideLines&&$('layerConfidence').checked)layerUI.paintConfidence(a,f)
  let units=10
  while(units*z/f.s>w*.34)units/=2
  f.scale.firstChild.textContent=units+' µm';f.scale.lastChild.style.width=(units*z/f.s)+'px'
@@ -380,7 +477,11 @@ function draw(f){
   if(show){
    path(a,f.poly,true);a.rect(-1,-1,f.W+2,f.H+2);a.fillStyle='rgba(0,16,21,.50)';a.fill('evenodd')
    path(a,f.poly,true);a.lineWidth=2/z;a.strokeStyle='#22ffe1';a.stroke()
-   if(tool==='shape'){a.lineWidth=1.4/z;for(let p of f.poly)spot(a,p,4.4/z,'#fff','#006f60')}
+   if(tool==='shape'){
+    a.lineWidth=1.4/z
+    const gaps=inferredFlags(f)
+    f.poly.forEach((p,k)=>spot(a,p,4.4/z,gaps?.[k]?'#ffac3c':'#fff',gaps?.[k]?'#6a3111':'#006f60'))
+   }
   }
   if(!hideLines){
    if($('noiseLayer').checked)a.drawImage(f.noise,-.5,-.5)
@@ -392,7 +493,7 @@ function draw(f){
   const xy=scene.cells[i].cells
   const highlights=[],normal=[]
   for(let r of xy){
-   let id=r.id,sel=chosen.id&&(i?chosenKids.includes(id)||chosen.late===id:chosen.early===id)
+   let id=r.id,sel=chosen.conflict?(i?id===chosen.conflict.late:[chosen.conflict.a,chosen.conflict.b].includes(id)):chosen.id&&(i?chosenKids.includes(id)||chosen.late===id:chosen.early===id)
    let hi=sel||mergePick?.i===i&&mergePick.id===id||pending?.i===i&&pending.ids.includes(id)
    const n=fam.get(i?parentOf(id):id)?.length
    const flag=i&&!scene.dirty&&!Object.hasOwn(scene.overrides,id)&&scene.links[id-1]?.reasons.length
@@ -406,8 +507,20 @@ function draw(f){
    if($('ids').checked||hi){
     const x=(f.W-1)/2+r.center[0]/f.s,y=(f.H-1)/2-r.center[1]/f.s
     a.font='bold '+(hi?13:10)/z+'px Arial';a.textAlign='center';a.textBaseline='middle'
-    a.lineWidth=2.4/z;a.strokeStyle='#001919';a.fillStyle='#fff';a.strokeText(r.id,x,y);a.fillText(r.id,x,y)
+    a.save();a.translate(x,y);a.rotate(-(f.viewAngle||0))
+    a.lineWidth=2.4/z;a.strokeStyle='#001919';a.fillStyle='#fff';a.strokeText(r.id,0,0);a.fillText(r.id,0,0)
+    a.restore()
    }
+  }
+  if($('uncertain').checked)for(const r of xy)if(r.flags.length){
+   const x=(f.W-1)/2+r.center[0]/f.s,y=(f.H-1)/2-r.center[1]/f.s
+   const shift=($('ids').checked||highlights.some(([c])=>c===r))?12/z:0
+   path(a,r.xy,true);a.fillStyle='#ff344b3b';a.fill()
+   a.lineWidth=1.1/z
+   a.save();a.translate(x,y);a.rotate(-(f.viewAngle||0))
+   spot(a,[shift,-shift],6.4/z,'#bb163a','#fff')
+   a.textAlign='center';a.textBaseline='middle';a.font='bold '+10/z+'px Arial';a.fillStyle='white';a.fillText('!',shift,-shift+.5/z)
+   a.restore()
   }
  }
  if(phase==='cells'&&!hideLines)drawChecks(a,f,z)
@@ -422,11 +535,12 @@ $('fit').onclick=()=>eachView(f=>fitView(f,false))
 $('fitAll').onclick=()=>eachView(f=>fitView(f,true))
 $('zoomPlus').onclick=()=>eachView(f=>zoom(f,1.4))
 $('zoomMinus').onclick=()=>eachView(f=>zoom(f,1/1.4))
-for(let id of ['noiseLayer','lines','ids','contrast','samOutline','gapLayer'])$(id).oninput=redraw
+for(let id of ['noiseLayer','lines','ids','contrast','samOutline','gapLayer','uncertain'])$(id).oninput=redraw
 window.addEventListener('resize',redraw)
 function point(f,e){
  const r=f.canvas.getBoundingClientRect()
- return [(e.clientX-r.left-r.width/2)/f.z+f.cx,(e.clientY-r.top-r.height/2)/f.z+f.cy]
+ const [dx,dy]=viewDelta(f,(e.clientX-r.left-r.width/2)/f.z,(e.clientY-r.top-r.height/2)/f.z)
+ return [dx+f.cx,dy+f.cy]
 }
 function hit(f,[x,y]){
  const gx=Math.round(x/2)*2,gy=Math.round(y/2)*2
@@ -461,7 +575,7 @@ function bind(f){
   if(action==='shape'){
    const ds=f.poly.map(([x,y])=>Math.hypot(x-pt[0],y-pt[1]))
    g.handle=Math.min(...ds)*f.z<14?ds.indexOf(Math.min(...ds)):-1
-   if(g.handle<0&&!c.getContext('2d').isPointInPath(toPath(f.poly),e.offsetX*c.width/c.clientWidth,e.offsetY*c.height/c.clientHeight))g.tool='pan'
+   if(g.handle<0&&!hitCtx.isPointInPath(toPath(f.poly),...pt))g.tool='pan'
    else g.before=samState(f)
   }else if(['lasso','erase','outline','add','insert','cut'].includes(action)){
    g.path=[pt];g.r=+$('brush').value/(2*f.s)
@@ -472,7 +586,7 @@ function bind(f){
   const g=gesture,pt=point(f,e)
   hover={i,pt}
   if(!g||g.id!==e.pointerId||g.i!==i){if(tool==='erase')draw(f);return}
-  const dx=(e.clientX-g.px)/f.z,dy=(e.clientY-g.py)/f.z
+  const [dx,dy]=viewDelta(f,(e.clientX-g.px)/f.z,(e.clientY-g.py)/f.z)
   if(g.tool==='pan'){f.cx=g.cx-dx;f.cy=g.cy-dy}
   else if(g.tool==='shape'){
    const before=g.before.poly

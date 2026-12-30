@@ -1,4 +1,4 @@
-// Windows 0.8. Read the interactive user's actual HTTPS routes at launch.
+// Windows 0.11. Read the interactive user's actual HTTPS routes at launch.
 // Route selection is finished before any OAuth/API request is constructed.
 // Only the current Node process changes. No system settings or profiles are written.
 import http from 'node:http'
